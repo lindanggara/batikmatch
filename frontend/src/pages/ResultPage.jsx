@@ -46,7 +46,7 @@ export default function ResultPage() {
           setHasil(h);
           simpanKeRiwayat(
             h.tebakan,
-            h.skor ? Math.round(h.skor * 100) : 94,
+            h.sumber === "backend" ? null : h.skor ? Math.round(h.skor * 100) : 94,
             file ? "Foto Unggahan" : "Sampel Katalog"
           );
         }
@@ -82,7 +82,11 @@ export default function ResultPage() {
 
   const t = hasil.tebakan;
   const favorit = fav.ada(t.id);
+  // Hasil dari model: skor cosine mentah (mis. 0,39 untuk Top-1 yang benar), bukan persentase.
+  // Hanya mode simulasi yang punya angka persen karangan.
+  const dariModel = hasil.sumber === "backend";
   const skor = hasil.skor ? Math.round(hasil.skor * 100) : hasil.yakin ? 94 : 76;
+  const skorModel = typeof hasil.skor === "number" ? hasil.skor.toFixed(2).replace(".", ",") : "-";
 
   return (
     <div className="space-y-8">
@@ -133,7 +137,7 @@ export default function ResultPage() {
             <div className="flex items-baseline justify-between gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-white">{t.nama}</h1>
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-[#C59C8A] backdrop-blur-md">
-                {skor}% Cocok
+                {dariModel ? "Cocok teratas" : `${skor}% Cocok`}
               </span>
             </div>
 
@@ -166,7 +170,7 @@ export default function ResultPage() {
             <div role="alert" className="rounded-[24px] border border-amber-300/70 bg-amber-50/90 p-5 text-[#432912] shadow-sm">
               <p className="text-sm font-bold">Motif ini mungkin belum ada di koleksi kami</p>
               <p className="mt-1 text-xs leading-relaxed text-[#432912]/75">
-                Kemiripannya dengan koleksi rendah ({skor}%), jadi tebakan di bawah belum tentu benar.
+                Kemiripannya dengan koleksi rendah (skor {dariModel ? skorModel : `${skor}%`}), jadi tebakan di bawah belum tentu benar.
                 Coba foto ulang dengan pencahayaan terang dan pastikan pola kain memenuhi kotak pemandu.
               </p>
             </div>
@@ -273,7 +277,14 @@ export default function ResultPage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#AD7559]" />
                   <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Skor Kemiripan</span>
                 </div>
-                <p className="mt-1.5 text-sm font-bold text-[#432912]">{skor}% Cosine Match</p>
+                <p className="mt-1.5 text-sm font-bold text-[#432912]">
+                  {dariModel ? `Cosine ${skorModel}` : `${skor}% Cosine Match`}
+                </p>
+                {dariModel && (
+                  <p className="mt-0.5 text-[10px] leading-snug text-[#432912]/55">
+                    Skor mentah model, bukan persentase. Nilai 0,4 sudah tergolong tinggi.
+                  </p>
+                )}
               </div>
             </div>
 

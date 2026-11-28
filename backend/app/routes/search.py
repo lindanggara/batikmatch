@@ -15,7 +15,11 @@ from ..store import Store
 router = APIRouter(tags=["Pencarian"])
 
 
-def _label(skor: float) -> str:
+def _label(skor: float, jenis: str) -> str | None:
+    """Label kata hanya untuk baseline histogram. Skor cosine model CNN rendah (Top-1 yang benar sekitar 0,39)
+    dan belum dikalibrasi, jadi label seperti "Sangat mirip" akan menyesatkan."""
+    if jenis != "baseline":
+        return None
     if skor >= settings.label_sangat_mirip:
         return "Sangat mirip"
     if skor >= settings.label_cukup_mirip:
@@ -46,16 +50,17 @@ async def _run_search(file, top_k, daerah, model, engine: SearchEngine, store: S
         return {**base, "tebakan": None, "skor": None, "yakin": False, "mirip": []}
 
     top_id, top_skor = ranked[0]
-    yakin = top_skor >= idx.threshold
-    store.add_query(query_id, idx.key, top_id, top_skor, yakin)
+    # threshold None = belum dikalibrasi: jangan menyatakan yakin maupun tidak
+    yakin = None if idx.threshold is None else top_skor >= idx.threshold
+    store.add_query(query_id, idx.key, top_id, top_skor, yakin is not False)
     return {
         **base,
         "tebakan": motif_out(motifs[top_id], engine),
         "skor": round(top_skor, 4),
         "yakin": yakin,
         "mirip": [
-            {"motif": motif_out(motifs[mid], engine), "skor": round(s, 4), "label": _label(s)}
-            for mid, s in ranked[1 : top_k + 1]
+            {"motif": motif_out(motifs[mid], engine), "peringkat": n, "skor": round(s, 4), "label": _label(s, idx.jenis)}
+            for n, (mid, s) in enumerate(ranked[1 : top_k + 1], start=2)
         ],
     }
 

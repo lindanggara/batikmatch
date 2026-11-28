@@ -139,7 +139,7 @@ export default function HistoryPage() {
                     {item.sumber}
                   </span>
                   <span className="rounded-full bg-[#AD7559] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                    {item.skor}% Cocok
+                    {item.skor == null ? "Cocok teratas" : `${item.skor}% Cocok`}
                   </span>
                 </div>
 

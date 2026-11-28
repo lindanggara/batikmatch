@@ -57,6 +57,9 @@ def configure(monkeypatch, tmp_path, dataset):
     monkeypatch.setattr(settings, "gallery_dir", dataset / "TRAIN")
     monkeypatch.setattr(settings, "default_model", "")
     monkeypatch.setattr(settings, "threshold_yakin", 0.70)
+    monkeypatch.setattr(settings, "admin_username", "admin")
+    monkeypatch.setattr(settings, "admin_password", "admin")
+    monkeypatch.setattr(settings, "secret_key", "test-secret-key")
 
 
 @pytest.fixture()
@@ -249,52 +252,108 @@ def test_admin_add_motif_image_then_search_then_delete(client):
     assert client.post("/predict", files=upload(color, seed=2)).json()["class_id"] != "batik-uji-coba"
 
 
-# --- model fine-tuned dari notebook 03 --------------------------------------------
-def test_finetuned_artifacts_loaded(tmp_path, monkeypatch, dataset):
-    """Simulasi file dari notebooks/03_finetuning.ipynb. Pemuat bobot torch diganti tiruan
-    supaya tes tidak butuh torch; yang dites adalah pembacaan config, embedding, dan manifest."""
-    configure(monkeypatch, tmp_path, dataset)
+# --- model fine-tuned lewat ml.inference.BatikRetriever --------------------------------
+class FakeRetriever:
+    """Meniru ml.inference.BatikRetriever (atribut yang dipakai backend: cfg, gallery, gallery_df, embed, device)."""
 
-    def fake_extract(image):
-        return np.asarray(image.convert("RGB").resize((1, 1))).astype(np.float32).ravel()
+    def __init__(self, artifacts_dir=None, device=None, min_similarity=None):
+        import pandas as pd
 
-    import app.cnn as cnn
+        self.device = "cpu"
+        self.cfg = {"tag": "D6_eff_u4_sgd_hi", "backbone": "efficientnet_b0"}
+        rows = [{"path": f"TRAIN/{cls}/{i}.jpg", "class": cls, "split": "train"} for cls in CLASSES for i in range(3)]
+        self.gallery_df = pd.DataFrame(rows)
+        self.gallery = np.stack([self.embed(Image.open(settings.data_dir / r["path"])) for r in rows])
 
-    monkeypatch.setattr(cnn, "load_finetuned", lambda arch, path, img_size=224: fake_extract)
+    def embed(self, image):
+        # 3 dimensi warna rata-rata, sudah cukup untuk membedakan 4 kelas tiruan
+        v = np.asarray(image.convert("RGB").resize((1, 1))).astype(np.float32).ravel()
+        return v / np.linalg.norm(v)
+
+
+def pasang_artefak_tiruan(monkeypatch, dataset):
+    import sys
+    import types
 
     art = settings.artifacts_dir
     (art / "models").mkdir(parents=True)
     (art / "embeddings").mkdir()
     (art / "models" / "final.pt").write_bytes(b"bobot")
+    (art / "embeddings" / "final_gallery.npy").write_bytes(b"x")
+    (art / "embeddings" / "final_gallery_manifest.csv").write_text("path,class,split\n")
     (art / "final_config.json").write_text(json.dumps({"tag": "D6_eff_u4_sgd_hi", "backbone": "efficientnet_b0"}))
-    (art / "thresholds.json").write_text(json.dumps({"efficientnet_b0_finetuned": 0.5}))
+    fake = types.ModuleType("ml.inference")
+    fake.BatikRetriever = FakeRetriever
+    monkeypatch.setitem(sys.modules, "ml.inference", fake)
 
-    rows, embs = [], []
-    for cls in CLASSES:
-        for i in range(3):
-            rel = f"TRAIN/{cls}/{i}.jpg"
-            rows.append({"path": rel, "class": cls, "split": "train"})
-            embs.append(fake_extract(Image.open(dataset / rel)))
-    np.save(art / "embeddings" / "final_gallery.npy", np.stack(embs))
-    with (art / "embeddings" / "final_gallery_manifest.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["path", "class", "split"])
-        w.writeheader()
-        w.writerows(rows)
 
+def test_finetuned_loaded_via_retriever(tmp_path, monkeypatch, dataset):
+    configure(monkeypatch, tmp_path, dataset)
+    pasang_artefak_tiruan(monkeypatch, dataset)
     from app.main import app
 
     with TestClient(app) as c:
         h = c.get("/health").json()
         assert h["default_model"] == "efficientnet_b0_finetuned" and h["peringatan"] == []
         models = {m["id"]: m for m in c.get("/models").json()}
-        assert models["efficientnet_b0_finetuned"]["nama"] == "EfficientNet-B0 (fine-tuned)"
-        assert models["efficientnet_b0_finetuned"]["threshold"] == 0.5
-        assert models["efficientnet_b0_finetuned"]["jumlah_galeri"] == 12
+        m = models["efficientnet_b0_finetuned"]
+        assert m["nama"] == "EfficientNet-B0 (fine-tuned)" and m["jumlah_galeri"] == 12 and m["default"] is True
+        assert m["threshold"] is None                      # belum dikalibrasi -> nonaktif
+        assert models["histogram"]["threshold"] == 0.7
 
-        d = c.post("/predict", files=upload(CLASSES["Batik Poleng"])).json()
+        d = c.post("/predict", files=upload(CLASSES["Batik Poleng"]), data={"top_k": "2"}).json()
         assert d["model"] == "efficientnet_b0_finetuned" and d["class_id"] == "poleng"
+        assert d["yakin"] is None and d["threshold"] is None   # fitur 'tidak dikenal' tidak menyatakan apa-apa
+        assert [x["peringkat"] for x in d["mirip"]] == [2, 3]
+        assert all(x["label"] is None for x in d["mirip"])      # tidak ada label 'Sangat mirip' untuk skor CNN
+        assert c.get("/images/poleng").status_code == 200       # gambar galeri dari data/raw/TRAIN
+
+        # histogram tetap bisa dipilih sebagai pembanding, dengan label kata
         d = c.post("/predict", files=upload(CLASSES["Batik Poleng"]), data={"model": "histogram"}).json()
-        assert d["model"] == "histogram" and d["class_id"] == "poleng"
+        assert d["model"] == "histogram" and d["yakin"] is True and d["mirip"][0]["label"] is not None
+
+        # pencarian dengan yakin=null tidak dihitung sebagai 'tidak dikenal'
+        c.post("/predict", files=upload((128, 0, 255)))
+        assert c.get("/admin/stats", headers=login(c)).json()["pencarian_tidak_dikenal"] == 0
+
+
+def test_finetuned_threshold_from_file(tmp_path, monkeypatch, dataset):
+    configure(monkeypatch, tmp_path, dataset)
+    pasang_artefak_tiruan(monkeypatch, dataset)
+    (settings.artifacts_dir / "thresholds.json").write_text(json.dumps({"efficientnet_b0_finetuned": 0.9999}))
+    from app.main import app
+
+    with TestClient(app) as c:
+        d = c.post("/predict", files=upload((128, 0, 255))).json()   # warna yang tidak ada di galeri
+        assert d["threshold"] == 0.9999 and d["yakin"] is False
+        assert c.get("/admin/stats", headers=login(c)).json()["pencarian_tidak_dikenal"] == 1
+
+
+def test_finetuned_import_failure_falls_back_to_histogram(tmp_path, monkeypatch, dataset):
+    """Artefak ada tapi torch tidak terpasang: server tetap start dan memberi tahu alasannya."""
+    import builtins
+
+    configure(monkeypatch, tmp_path, dataset)
+    pasang_artefak_tiruan(monkeypatch, dataset)
+    import sys
+
+    monkeypatch.delitem(sys.modules, "ml.inference")
+    asli = builtins.__import__
+
+    def tolak(nama, *a, **k):
+        if nama == "ml.inference":
+            raise ModuleNotFoundError("No module named 'torch'")
+        return asli(nama, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", tolak)
+    from app.main import app
+
+    with TestClient(app) as c:
+        monkeypatch.setattr(builtins, "__import__", asli)
+        h = c.get("/health").json()
+        assert h["default_model"] == "histogram"
+        assert any("requirements-ml.txt" in w for w in h["peringatan"])
+        assert c.post("/predict", files=upload(CLASSES["Batik Kawung"])).status_code == 200
 
 
 def test_incomplete_artifacts_give_warning(tmp_path, monkeypatch, dataset):
@@ -347,3 +406,28 @@ def test_old_database_is_migrated(tmp_path):
     cols = [r[1] for r in s._conn.execute("PRAGMA table_info(feedback)")]
     assert "selesai" in cols
     s.close()
+
+
+# --- kalibrasi ambang -----------------------------------------------------------------
+def test_calibration_helpers():
+    from app.calibration import hitung_distribusi, pilih_threshold
+
+    rng = np.random.default_rng(0)
+    pusat = np.eye(4) * 3                                      # 4 kelas, tiap kelas satu arah
+    g_kelas = np.repeat(["a", "b", "c", "d"], 5)
+    galeri = pusat[np.repeat(np.arange(4), 5)] + rng.normal(0, 0.3, (20, 4))
+    q_kelas = np.repeat(["a", "b", "c", "d"], 3)
+    queries = pusat[np.repeat(np.arange(4), 3)] + rng.normal(0, 0.3, (12, 4))
+
+    d = hitung_distribusi(queries, q_kelas, galeri, g_kelas)
+    assert len(d["known"]) == 12 and d["benar"].all() and len(d["unknown"]) == 12
+    assert d["known"].min() > d["unknown"].max()              # data tiruan ini terpisah sempurna
+    h = pilih_threshold(d["known"], d["unknown"])
+    assert h["balanced_accuracy"] == 1.0 and d["unknown"].max() < h["threshold"] <= d["known"].min()
+
+    # distribusi yang bertumpuk sepenuhnya -> mendekati tebakan acak
+    x = rng.normal(0.4, 0.05, 500)
+    y = rng.normal(0.4, 0.05, 500)
+    assert pilih_threshold(x, y)["balanced_accuracy"] < 0.6
+    with pytest.raises(ValueError):
+        pilih_threshold(np.array([]), y)

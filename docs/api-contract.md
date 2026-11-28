@@ -71,27 +71,35 @@ gambar di galeri), `jumlah_gambar`, `tambahan` (`true` kalau ditambahkan admin).
 ```json
 {
   "class_id": "kawung",
-  "confidence": 0.93,
+  "confidence": 0.39,
   "query_id": "e20c79e5b89f40649272564bf68f4781",
   "model": "efficientnet_b0_finetuned",
   "tebakan": { "id": "kawung", "...": "objek Motif" },
-  "skor": 0.93,
-  "yakin": true,
-  "threshold": 0.7,
+  "skor": 0.39,
+  "yakin": null,
+  "threshold": null,
   "mirip": [
-    { "motif": { "id": "parang", "...": "objek Motif" }, "skor": 0.81, "label": "Cukup mirip" }
+    { "motif": { "id": "parang", "...": "objek Motif" }, "peringkat": 2, "skor": 0.36, "label": null }
   ]
 }
 ```
 
+> ⚠️ **`skor` bukan persentase.** Itu cosine similarity mentah dari model EfficientNet-B0. Contoh nyata dari tim
+> pemodelan: Top-1 yang **benar** hanya bernilai sekitar 0,39, dan selisihnya dengan peringkat 2 kecil. Jangan
+> ditampilkan sebagai "39% cocok", jangan dibaca sebagai peluang, dan jangan dibandingkan dengan angka tetap
+> seperti 0,5. Yang bermakna adalah **urutannya** (peringkat). Frontend menampilkan "Cocok teratas" dan
+> "Peringkat 2", dan skor mentah hanya di bagian teknis.
+
 | Field | Keterangan |
 |---|---|
-| `class_id`, `confidence` | Field yang sudah dibaca `pencarianLokal.js`. Sama dengan `tebakan.id` dan `skor` |
-| `skor` | Cosine similarity motif teratas (0–1). Skor motif = kemiripan tertinggi di antara gambar galeri motif itu |
-| `yakin` | `false` = **motif tidak dikenal** (skor < `threshold`). Pakai field ini, jangan hitung sendiri dari `confidence` |
+| `class_id`, `confidence` | Sama dengan `tebakan.id` dan `skor`. Nama dipertahankan untuk kode frontend lama; `confidence` bukan peluang |
+| `skor` | Cosine similarity mentah motif teratas. Skor motif = kemiripan tertinggi di antara gambar galeri motif itu |
+| `yakin` | **Tiga nilai.** `false` = motif tidak dikenal (skor < `threshold`). `true` = skor di atas ambang. `null` = **fitur belum aktif** karena ambang model ini belum dikalibrasi (keadaan sekarang untuk model CNN). Frontend hanya boleh menampilkan peringatan kalau `yakin === false`, jangan memperlakukan `null` sebagai `false` |
+| `threshold` | Ambang yang dipakai, atau `null` kalau belum dikalibrasi |
 | `tebakan` | `null` (dan `class_id: null`) kalau galeri kosong. Frontend jangan menampilkan motif apa pun |
-| `mirip` | Motif lain selain tebakan, urut dari skor tertinggi. Default 3, maks 15 (`top_k`) |
-| `mirip[].label` | `Sangat mirip` (≥ 0.85), `Cukup mirip` (≥ 0.70), `Sedikit mirip` |
+| `mirip` | Motif lain selain tebakan (satu per motif, bukan per gambar), urut dari skor tertinggi. Default 3, maks 15 (`top_k`) |
+| `mirip[].peringkat` | 2, 3, 4, ... (tebakan utama = peringkat 1). Pakai ini untuk label di UI |
+| `mirip[].label` | Hanya untuk model `histogram` (`Sangat mirip` ≥ 0.85, `Cukup mirip` ≥ 0.70, `Sedikit mirip`). Model CNN: `null` |
 | `query_id` | Untuk `POST /feedback` |
 
 Error: `415` bukan gambar, `413` terlalu besar, `400` gambar rusak / model tidak ada.
@@ -115,13 +123,13 @@ if (res.ok) {
     tebakan: gabung(data.tebakan),
     skor: data.skor,
     yakin: data.yakin,
-    mirip: data.mirip.map((x) => ({ motif: gabung(x.motif), label: `${Math.round(x.skor * 100)}% mirip` })),
+    mirip: data.mirip.map((x) => ({ motif: gabung(x.motif), skor: x.skor, label: `Peringkat ${x.peringkat}` })),
   };
 }
 ```
 
-Timeout 2,5 detik di frontend cukup: backend memanaskan model saat start, dan inferensi EfficientNet-B0 di CPU
-biasanya di bawah 0,5 detik.
+Backend memanaskan model saat start. Pada GPU, satu pencarian sekitar 20 ms (angka tim pemodelan); di CPU belum diukur.
+Frontend memakai batas tunggu 8 detik.
 
 ### `POST /feedback`
 
@@ -158,10 +166,11 @@ hasilnya masuk `GET /admin/stats` dan bisa dipakai di laporan.)
 ```json
 [
   { "id": "histogram", "nama": "Histogram Warna (baseline)", "jenis": "baseline", "jumlah_galeri": 1031, "threshold": 0.7, "default": false },
-  { "id": "efficientnet_b0_finetuned", "nama": "EfficientNet-B0 (fine-tuned)", "jenis": "finetuned", "jumlah_galeri": 1050, "threshold": 0.7, "default": true },
-  { "id": "resnet50_pretrained", "nama": "ResNet50 (pretrained)", "jenis": "pretrained", "jumlah_galeri": 840, "threshold": 0.7, "default": false }
+  { "id": "efficientnet_b0_finetuned", "nama": "EfficientNet-B0 (fine-tuned)", "jenis": "finetuned", "jumlah_galeri": 1031, "threshold": null, "default": true }
 ]
 ```
+Hanya dua model yang tersedia: baseline histogram dan model final. Bobot ResNet50, MobileNetV2, dan EfficientNet
+pretrained untuk eksperimen tidak di-commit, jadi backend tidak bisa memuatnya.
 Kirim `id` sebagai field `model` di `/predict` atau `/search` (misalnya untuk halaman Perbandingan).
 
 ### `GET /dataset/stats`
@@ -221,21 +230,36 @@ dashboard otomatis logout. Login **kolektor** tetap lokal di browser (hanya untu
 
 ## File yang dibaca backend
 
-Tidak ada format baru yang perlu dibuat tim. Backend membaca file yang **sudah** dihasilkan notebook dan skrip kalian:
+Semuanya sudah ada di Git (setelah `git pull`). Tidak perlu membagikan file lewat Drive.
 
 | File | Dari | Dipakai untuk |
 |---|---|---|
-| `data/raw/TRAIN/<label>/*.jpg` | Dataset Kaggle | Galeri histogram, `GET /images/{id}` |
-| `artifacts/final_config.json` | notebook 03 | Arsitektur model final (`backbone`) |
-| `artifacts/models/final.pt` | notebook 03 | Bobot model final (state_dict kelas `Net`) |
-| `artifacts/embeddings/final_gallery.npy` + `final_gallery_manifest.csv` | notebook 03 | Galeri model final |
-| `artifacts/embeddings/<arch>_gallery_pretrained.npy` + `gallery_paths.json` | notebook 02 | Model pretrained untuk perbandingan (opsional) |
-| `artifacts/results_test.csv`, `results_test_per_class.csv` | notebook 04 | `GET /evaluation` |
-| `artifacts/results_baseline.csv`, `results_finetune.csv` | notebook 02, 03 | `GET /evaluation` (tabel eksperimen) |
-| `outputs/reports/dataset_stats.json` | Data & Evaluasi | `GET /dataset/stats` |
-| `outputs/baseline_color_histogram/ringkasan_metrik.csv` | Data & Evaluasi | `GET /evaluation` |
-| `artifacts/thresholds.json` (opsional) | Data & Evaluasi | Batas "motif tidak dikenal" per model, mis. `{"efficientnet_b0_finetuned": 0.62}` |
+| `data/raw/TRAIN/<kelas>/*.jpg` | Dataset (Data) | Galeri histogram dan `GET /images/{id}` |
+| `artifacts/final_config.json`, `models/final.pt` | Pemodelan | Model final, dimuat lewat `ml.inference.BatikRetriever` |
+| `artifacts/embeddings/final_gallery.npy` + `final_gallery_manifest.csv` | Pemodelan | Galeri model final (1031 × 1280, urutan sama dengan manifest) |
+| `artifacts/results_test.csv`, `results_test_per_class.csv` | Pemodelan | `GET /evaluation` |
+| `artifacts/results_baseline.csv`, `results_finetune.csv` | Pemodelan | `GET /evaluation` (tabel eksperimen) |
+| `outputs/reports/dataset_stats.json` | Data | `GET /dataset/stats` |
+| `outputs/baseline_color_histogram/ringkasan_metrik.csv` | Data | `GET /evaluation` |
+| `artifacts/thresholds.json` (opsional) | hasil `tools/kalibrasi_threshold.py` | Ambang "motif tidak dikenal" per model, mis. `{"efficientnet_b0_finetuned": 0.31}` |
 
-Path di manifest CSV dan `gallery_paths.json` relatif ke `data/raw` (sesuai `DATA_DIR` di notebook).
-Karena `artifacts/` dan `data/` tidak di-commit, file-file itu perlu dibagikan lewat Drive dan diletakkan di
-lokasi yang sama di laptop yang menjalankan backend.
+Nama kelas di manifest model (`Batik Ikat Celup`) diterjemahkan backend ke ID katalog (`celup`) lewat `label` di
+`backend/app/data/motifs.json`. Kalau tim pemodelan mengganti nama kelas, `label` di sana harus ikut diubah.
+
+Backend butuh `torch` dan `pandas` untuk model final (`pip install -r backend/requirements-ml.txt`). Tanpa itu,
+server tetap jalan dengan model histogram, dan alasannya tertulis di `GET /health` → `peringatan`.
+
+### Mengaktifkan "motif tidak dikenal"
+
+Ambang belum dikalibrasi, jadi fitur ini nonaktif (`yakin: null`). Untuk menentukannya dari data TEST:
+
+```
+cd backend
+python -m tools.kalibrasi_threshold                      # hanya melihat hasil
+python -m tools.kalibrasi_threshold --asing foto_nonbatik/   # lebih baik: sertakan foto non-batik sungguhan
+python -m tools.kalibrasi_threshold --tulis              # simpan ke artifacts/thresholds.json bila layak
+```
+
+Skrip itu membandingkan kemiripan Top-1 foto yang motifnya **ada** di galeri dengan foto yang motifnya **sengaja
+dikeluarkan** dari galeri, lalu memilih ambang terbaik dan melaporkan seberapa baik pemisahannya. Kalau balanced
+accuracy di bawah 70%, ambang tidak diaktifkan, karena skor kedua kelompok terlalu tumpang tindih.

@@ -80,12 +80,15 @@ async function cariDiBackend(file) {
     model: data.model,
     tebakan: gabungMotif(data.tebakan),
     skor: data.skor,
+    // yakin: true / false, atau null kalau ambang "motif tidak dikenal" belum dikalibrasi (jangan dianggap false)
     yakin: data.yakin,
     threshold: data.threshold,
+    // skor = cosine similarity mentah. Bukan persentase dan bukan peluang benar, jadi jangan ditampilkan sebagai "%".
     mirip: (data.mirip || []).map((x) => ({
       motif: gabungMotif(x.motif),
       skor: x.skor,
-      label: `${Math.round(x.skor * 100)}% mirip`,
+      peringkat: x.peringkat,
+      label: `Peringkat ${x.peringkat}`,
     })),
   };
 }

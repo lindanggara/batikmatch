@@ -3,28 +3,27 @@
 Model yang dimuat (semuanya SEKALI saat server mulai, lihat lifespan di main.py):
 
 1. "histogram" — selalu ada
-   Baseline non-neural: histogram warna HSV. Embedding galerinya dihitung saat server mulai
-   dari gambar di GALLERY_DIR (default data/raw/TRAIN).
+   Baseline non-neural: histogram warna HSV. Galerinya dihitung saat server mulai dari GALLERY_DIR
+   (default data/raw/TRAIN).
 
-2. "<arsitektur>_finetuned" — kalau file dari notebooks/03_finetuning.ipynb ada:
-       artifacts/final_config.json                       # berisi "backbone", mis. "efficientnet_b0"
-       artifacts/models/final.pt                         # state_dict kelas Net
-       artifacts/embeddings/final_gallery.npy            # (N, D)
-       artifacts/embeddings/final_gallery_manifest.csv   # kolom: path, class, split (N baris, urutan sama)
+2. "efficientnet_b0_finetuned" — model final dari tim pemodelan, dimuat lewat ml.inference.BatikRetriever
+   kalau keempat file ini ada (semuanya sudah di Git):
+       artifacts/final_config.json
+       artifacts/models/final.pt
+       artifacts/embeddings/final_gallery.npy              # (1031, 1280), L2-normal
+       artifacts/embeddings/final_gallery_manifest.csv     # path, class, split; urutan sama dengan .npy
+   Butuh torch + pandas (pip install -r requirements-ml.txt). Kalau tidak ada, backend jalan dengan histogram saja
+   dan alasannya muncul di GET /health -> peringatan.
 
-3. "<arsitektur>_pretrained" — kalau file dari notebooks/02_ekstraksi_fitur.ipynb ada:
-       artifacts/embeddings/<arsitektur>_gallery_pretrained.npy
-       artifacts/embeddings/gallery_paths.json           # list path, urutan sama dengan baris npy
-   Bobot ImageNet diunduh torchvision saat pertama kali (butuh internet sekali).
-
-Threshold "motif tidak dikenal" per model bisa diatur di artifacts/thresholds.json,
-mis. {"efficientnet_b0_finetuned": 0.62, "histogram": 0.9}. Kalau tidak ada, pakai THRESHOLD_YAKIN.
+Ambang "motif tidak dikenal" per model hanya aktif kalau diisi di artifacts/thresholds.json,
+mis. {"efficientnet_b0_finetuned": 0.31}. Untuk model CNN, tanpa nilai itu fitur nonaktif (yakin = null)
+karena skor cosine-nya belum dikalibrasi. Cara menentukannya: backend/tools/kalibrasi_threshold.py.
 """
 from __future__ import annotations
 
-import csv
 import json
 import logging
+import sys
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,7 +32,13 @@ from typing import Callable
 import numpy as np
 from PIL import Image
 
-from .config import settings
+from .config import REPO_DIR, settings
+
+ARCH_NAMES = {
+    "resnet50": "ResNet50",
+    "mobilenet_v2": "MobileNetV2",
+    "efficientnet_b0": "EfficientNet-B0",
+}
 
 log = logging.getLogger("batikmatch.engine")
 
@@ -65,9 +70,9 @@ def _l2norm(m: np.ndarray) -> np.ndarray:
 class ModelIndex:
     key: str
     nama: str
-    jenis: str  # "baseline", "pretrained", atau "finetuned"
+    jenis: str  # "baseline" atau "finetuned"
     extract: Callable[[Image.Image], np.ndarray]
-    threshold: float
+    threshold: float | None  # None = "motif tidak dikenal" belum aktif (belum dikalibrasi)
     motif_ids: list[str] = field(default_factory=list)
     files: list[Path] = field(default_factory=list)
     matrix: np.ndarray = field(default_factory=lambda: np.zeros((0, 1), dtype=np.float32))
@@ -151,8 +156,11 @@ class SearchEngine:
         self.warnings: list[str] = []
         self._thresholds: dict[str, float] = {}
 
-    def _threshold(self, key: str) -> float:
-        return float(self._thresholds.get(key, settings.threshold_yakin))
+    def _threshold(self, key: str, jenis: str) -> float | None:
+        """Ambang dari thresholds.json. Tanpa itu: baseline memakai THRESHOLD_YAKIN, model CNN nonaktif (None)."""
+        if key in self._thresholds:
+            return float(self._thresholds[key])
+        return settings.threshold_yakin if jenis == "baseline" else None
 
     def load(self, uploads: list[tuple[str, str]], resolve: Resolver) -> None:
         f = settings.artifacts_dir / "thresholds.json"
@@ -164,7 +172,6 @@ class SearchEngine:
 
         self._load_histogram(resolve)
         self._load_finetuned(resolve)
-        self._load_pretrained(resolve)
 
         for key, idx in self.models.items():
             for motif_id, rel in uploads:
@@ -186,7 +193,7 @@ class SearchEngine:
                     self.warnings.append(f"Model {key} gagal dijalankan: {e}")
 
         preferred = settings.default_model
-        order = [k for j in ("finetuned", "pretrained") for k, m in self.models.items() if m.jenis == j]
+        order = [k for k, m in self.models.items() if m.jenis == "finetuned"]
         if preferred in self.models:
             self.default_model = preferred
         else:
@@ -197,7 +204,7 @@ class SearchEngine:
 
     def _load_histogram(self, resolve: Resolver) -> None:
         idx = ModelIndex(key="histogram", nama="Histogram Warna (baseline)", jenis="baseline",
-                         extract=histogram_embedding, threshold=self._threshold("histogram"))
+                         extract=histogram_embedding, threshold=self._threshold("histogram", "baseline"))
         items = scan_gallery(settings.gallery_dir, resolve)
         if not items:
             self.warnings.append(
@@ -212,78 +219,45 @@ class SearchEngine:
 
     def _load_finetuned(self, resolve: Resolver) -> None:
         art = settings.artifacts_dir
-        cfg_f = art / "final_config.json"
-        weights = art / "models" / "final.pt"
-        emb_f = art / "embeddings" / "final_gallery.npy"
-        man_f = art / "embeddings" / "final_gallery_manifest.csv"
-        present = [p.exists() for p in (cfg_f, weights, emb_f, man_f)]
-        if not any(present):
+        butuh = [art / "final_config.json", art / "models" / "final.pt",
+                 art / "embeddings" / "final_gallery.npy", art / "embeddings" / "final_gallery_manifest.csv"]
+        ada = [p.exists() for p in butuh]
+        if not any(ada):
             return
-        if not all(present):
-            self.warnings.append("Artefak fine-tuning tidak lengkap (butuh final_config.json, models/final.pt, "
-                                 "embeddings/final_gallery.npy, embeddings/final_gallery_manifest.csv).")
+        if not all(ada):
+            hilang = ", ".join(str(p.relative_to(art)) for p, a in zip(butuh, ada) if not a)
+            self.warnings.append(f"Artefak model tidak lengkap, belum ada: {hilang}. Jalankan git pull.")
             return
-        try:
-            from .cnn import ARCH_NAMES, load_finetuned
 
-            cfg = json.loads(cfg_f.read_text(encoding="utf-8"))
-            arch = cfg["backbone"]
-            with man_f.open(encoding="utf-8") as fh:
-                rows = list(csv.DictReader(fh))
-            emb = np.load(emb_f)
-            if len(rows) != emb.shape[0]:
-                raise ValueError(f"manifest ({len(rows)}) dan embedding ({emb.shape[0]}) tidak sama panjang")
+        if str(REPO_DIR) not in sys.path:
+            sys.path.insert(0, str(REPO_DIR))
+        try:
+            from ml.inference import BatikRetriever  # import torch di sini, jadi backend tetap bisa start tanpa torch
+        except Exception as e:  # ImportError, atau OSError kalau DLL torch gagal dimuat di Windows
+            self.warnings.append(
+                "Model CNN ditemukan tapi torch/pandas belum bisa dipakai "
+                f"({type(e).__name__}: {e}). Jalankan: pip install -r requirements-ml.txt"
+            )
+            return
+
+        try:
+            retriever = BatikRetriever(artifacts_dir=art)
+            arch = retriever.cfg["backbone"]
+            df = retriever.gallery_df
             key = f"{arch}_finetuned"
             self.models[key] = ModelIndex(
                 key=key,
                 nama=f"{ARCH_NAMES.get(arch, arch)} (fine-tuned)",
                 jenis="finetuned",
-                extract=load_finetuned(arch, weights, int(cfg.get("img_size", 224))),
-                threshold=self._threshold(key),
-                motif_ids=[resolve(r.get("class") or _class_of(r["path"])) for r in rows],
-                files=[settings.data_dir / r["path"] for r in rows],
-                matrix=_l2norm(emb),
+                extract=retriever.embed,
+                threshold=self._threshold(key, "finetuned"),
+                motif_ids=[resolve(c) for c in df["class"].tolist()],
+                files=[settings.data_dir / p for p in df["path"].tolist()],
+                matrix=_l2norm(retriever.gallery),
             )
-        except ImportError:
-            self.warnings.append("Model fine-tuned ditemukan tapi torch belum terpasang: "
-                                 "pip install -r requirements-ml.txt")
+            log.info("Model %s dimuat di %s (%d gambar galeri)", key, retriever.device, len(df))
         except Exception as e:
-            self.warnings.append(f"Gagal memuat model fine-tuned: {e}")
-
-    def _load_pretrained(self, resolve: Resolver) -> None:
-        emb_dir = settings.artifacts_dir / "embeddings"
-        paths_f = emb_dir / "gallery_paths.json"
-        files = sorted(emb_dir.glob("*_gallery_pretrained.npy")) if emb_dir.is_dir() else []
-        if not files:
-            return
-        if not paths_f.exists():
-            self.warnings.append("Embedding pretrained ditemukan tapi embeddings/gallery_paths.json tidak ada.")
-            return
-        try:
-            from .cnn import ARCH_NAMES, load_pretrained
-        except ImportError:
-            self.warnings.append("Embedding pretrained ditemukan tapi torch belum terpasang.")
-            return
-        paths = json.loads(paths_f.read_text(encoding="utf-8"))
-        for f in files:
-            arch = f.name.removesuffix("_gallery_pretrained.npy")
-            key = f"{arch}_pretrained"
-            try:
-                emb = np.load(f)
-                if len(paths) != emb.shape[0]:
-                    raise ValueError(f"gallery_paths.json ({len(paths)}) dan {f.name} ({emb.shape[0]}) tidak sama panjang")
-                self.models[key] = ModelIndex(
-                    key=key,
-                    nama=f"{ARCH_NAMES.get(arch, arch)} (pretrained)",
-                    jenis="pretrained",
-                    extract=load_pretrained(arch),
-                    threshold=self._threshold(key),
-                    motif_ids=[resolve(_class_of(p)) for p in paths],
-                    files=[settings.data_dir / p for p in paths],
-                    matrix=_l2norm(emb),
-                )
-            except Exception as e:
-                self.warnings.append(f"Gagal memuat {key}: {e}")
+            self.warnings.append(f"Gagal memuat model fine-tuned: {type(e).__name__}: {e}")
 
     def get(self, key: str | None) -> ModelIndex | None:
         return self.models.get(key or self.default_model)

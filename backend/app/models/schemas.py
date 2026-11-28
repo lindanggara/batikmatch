@@ -25,24 +25,31 @@ class Motif(BaseModel):
 
 class MotifMirip(BaseModel):
     motif: Motif
-    skor: float = Field(examples=[0.81])
-    label: str = Field(examples=["Cukup mirip"])
+    peringkat: int = Field(description="Peringkat motif ini (tebakan utama = 1, jadi mulai dari 2)", examples=[2])
+    skor: float = Field(description="Cosine similarity mentah, BUKAN persentase", examples=[0.35])
+    label: str | None = Field(None, description="Hanya untuk model baseline. Model CNN: null", examples=["Cukup mirip"])
 
 
 class SearchResponse(BaseModel):
     query_id: str
     model: str = Field(examples=["histogram"])
     tebakan: Motif | None = Field(None, description="Motif dengan skor tertinggi. null kalau galeri kosong")
-    skor: float | None = Field(None, examples=[0.94])
-    yakin: bool = Field(description="False berarti motif kemungkinan tidak ada di koleksi (skor < threshold)")
-    threshold: float
+    skor: float | None = Field(
+        None, description="Cosine similarity mentah tebakan utama. Bukan persentase dan bukan peluang benar", examples=[0.39]
+    )
+    yakin: bool | None = Field(
+        None,
+        description="False = motif kemungkinan tidak ada di koleksi (skor < threshold). "
+        "null = fitur belum aktif karena threshold model ini belum dikalibrasi",
+    )
+    threshold: float | None = Field(None, description="Ambang 'motif tidak dikenal'. null = belum dikalibrasi")
     mirip: list[MotifMirip]
 
 
 class PredictResponse(SearchResponse):
     """Sama dengan SearchResponse, ditambah field yang sudah dipakai frontend (pencarianLokal.js)."""
     class_id: str | None = Field(None, description="Sama dengan tebakan.id", examples=["kawung"])
-    confidence: float | None = Field(None, description="Sama dengan skor", examples=[0.93])
+    confidence: float | None = Field(None, description="Sama dengan skor. Nama dipertahankan untuk frontend lama; ini bukan peluang", examples=[0.39])
 
 
 class FeedbackIn(BaseModel):
@@ -96,7 +103,7 @@ class ModelInfo(BaseModel):
     nama: str
     jenis: str
     jumlah_galeri: int
-    threshold: float
+    threshold: float | None = Field(None, description="null = 'motif tidak dikenal' belum aktif untuk model ini")
     default: bool
 
 
