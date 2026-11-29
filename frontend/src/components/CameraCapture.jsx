@@ -124,7 +124,7 @@ export default function CameraCapture({ onCapture, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#2B170A]/75 p-4 backdrop-blur-md">
-      <div className="relative w-full max-w-md rounded-[30px] border border-white/80 bg-[#F3F1ED]/95 p-5 text-[#432912] shadow-[0_28px_70px_rgba(32,17,7,0.45)] backdrop-blur-2xl">
+      <div className="relative w-full max-w-md rounded-[30px] border border-white/80 bg-[#FAF8F5]/95 p-5 text-[#432912] shadow-[0_28px_70px_rgba(32,17,7,0.45)] backdrop-blur-2xl">
         {/* Header Modal */}
         <div className="flex items-center justify-between gap-3 pb-3">
           <div>
@@ -180,7 +180,7 @@ export default function CameraCapture({ onCapture, onClose }) {
               <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#AD7559]/30 text-lg">
                 📷
               </span>
-              <p className="text-xs leading-relaxed text-[#F3F1ED]">{error}</p>
+              <p className="text-xs leading-relaxed text-[#FAF8F5]">{error}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <button
                   type="button"
@@ -226,7 +226,7 @@ export default function CameraCapture({ onCapture, onClose }) {
                 setDeviceIdAktif("");
                 setFacingMode((prev) => (prev === "environment" ? "user" : "environment"));
               }}
-              className="rounded-full border border-[#C59C8A]/70 bg-white px-4 py-2.5 text-xs font-bold text-[#432912] transition hover:bg-[#F3F1ED]"
+              className="rounded-full border border-[#C59C8A]/70 bg-white px-4 py-2.5 text-xs font-bold text-[#432912] transition hover:bg-[#FAF8F5]"
             >
               ↻ Balik
             </button>

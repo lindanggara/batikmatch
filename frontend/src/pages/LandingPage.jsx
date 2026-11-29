@@ -33,7 +33,7 @@ export default function LandingPage() {
     <div className="min-h-screen overflow-x-hidden text-[#432912] selection:bg-[#AD7559]/30">
       {/* 1. FLOATING NAVBAR (Sejajar presisi max-w-[1140px]) */}
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
-        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 rounded-full border border-white/75 bg-[#F3F1ED]/85 px-5 py-2.5 shadow-[0_10px_28px_rgba(67,41,18,0.07)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 rounded-full border border-white/75 bg-[#FAF8F5]/85 px-5 py-2.5 shadow-[0_10px_28px_rgba(67,41,18,0.07)] backdrop-blur-xl">
           <Link to="/">
             <BatikMatchLogo size={36} />
           </Link>
@@ -66,7 +66,7 @@ export default function LandingPage() {
         {/* 2. HERO PROPORSIONAL (Pas satu layar laptop tanpa terpotong) */}
         <section
           id="demo-interaktif"
-          className="glass-panel rounded-[32px] p-6 sm:p-8 lg:p-10"
+          className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] rounded-[32px] p-6 sm:p-8 lg:p-10"
         >
           <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Kiri: Teks & CTA */}
@@ -127,7 +127,7 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => setAutoScan((v) => !v)}
                     title={autoScan ? "Jeda rotasi otomatis" : "Jalankan rotasi otomatis"}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E2D4C6] bg-white/90 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#6E4427] uppercase transition hover:border-[#AD7559]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F5F0EA] bg-white/90 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#6E4427] uppercase transition hover:border-[#AD7559]"
                   >
                     <span
                       className={`h-2 w-2 rounded-full ${
@@ -230,7 +230,7 @@ export default function LandingPage() {
         </section>
 
         {/* 3. PITA BERJALAN 15 RAGAM MOTIF */}
-        <section className="glass-latte overflow-hidden rounded-full py-3">
+        <section className="border border-[#E8DFD5] bg-white text-[#2B170A] overflow-hidden rounded-full py-3">
           <div className="marquee-track items-center gap-6 px-4">
             {[...KATALOG, ...KATALOG].map((m, idx) => (
               <Link
@@ -266,7 +266,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="card-motion motion-tilt glass-panel flex flex-col justify-between rounded-[26px] p-6">
+            <div className="card-motion motion-tilt border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] flex flex-col justify-between rounded-[26px] p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-[#AD7559]/15 px-3 py-1 text-[10px] font-bold text-[#85522F] uppercase">
@@ -290,7 +290,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="card-motion motion-tilt glass-latte flex flex-col justify-between rounded-[26px] p-6">
+            <div className="card-motion motion-tilt border border-[#E8DFD5] bg-white text-[#2B170A] flex flex-col justify-between rounded-[26px] p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-[#432912]/10 px-3 py-1 text-[10px] font-bold text-[#432912] uppercase">
@@ -314,7 +314,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="card-motion motion-tilt glass-latte flex flex-col justify-between rounded-[26px] p-6">
+            <div className="card-motion motion-tilt border border-[#E8DFD5] bg-white text-[#2B170A] flex flex-col justify-between rounded-[26px] p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-[#432912]/10 px-3 py-1 text-[10px] font-bold text-[#432912] uppercase">
@@ -338,7 +338,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="card-motion motion-tilt glass-panel flex flex-col justify-between rounded-[26px] p-6">
+            <div className="card-motion motion-tilt border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] flex flex-col justify-between rounded-[26px] p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-[#AD7559]/15 px-3 py-1 text-[10px] font-bold text-[#85522F] uppercase">
@@ -365,7 +365,7 @@ export default function LandingPage() {
         </section>
 
         {/* 5. INTERACTIVE SPLIT SLIDER PREVIEW */}
-        <section id="komparasi-preview" className="glass-panel rounded-[30px] p-6 sm:p-8">
+        <section id="komparasi-preview" className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] rounded-[30px] p-6 sm:p-8">
           <div className="grid items-center gap-6 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="space-y-3">
               <span className="text-[10px] font-bold tracking-widest text-[#AD7559] uppercase">
@@ -449,56 +449,56 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[#6B3E21] via-[#4D2C16] to-[#2B170A] p-8 text-center text-white shadow-[0_20px_48px_rgba(43,23,10,0.22)] sm:p-10">
+        <section className="relative overflow-hidden rounded-[30px] border border-[#D4B396]/80 bg-[#DFC3A8] p-8 text-center text-[#2B170A] shadow-[0_18px_40px_rgba(107,62,33,0.14)] sm:p-10">
 {/* Pola Tekstur Batik Kawung Halus + Cahaya Ambient */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.14]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23F4D5B8' stroke-width='1.5'%3E%3Cellipse cx='36' cy='18' rx='9' ry='16'/%3E%3Cellipse cx='36' cy='54' rx='9' ry='16'/%3E%3Cellipse cx='18' cy='36' rx='16' ry='9'/%3E%3Cellipse cx='54' cy='36' rx='16' ry='9'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='%23F4D5B8'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='72' cy='0' r='5'/%3E%3Ccircle cx='0' cy='72' r='5'/%3E%3Ccircle cx='72' cy='72' r='5'/%3E%3C/g%3E%3C/svg%3E")`,
-            backgroundSize: "72px 72px",
-          }}
+        <img
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9_s4DPpApquH3AMAudoRRZ_wtvQeOIVRPAQVTCrkVVVQTNHuf2qcudJ0&s=10"
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/motif/kraton.jpg"; }}
+          alt="Latar kain batik Nusantara"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
+          loading="eager"
         />
-        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#AD7559]/35 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-[#E5BFA9]/25 blur-3xl" />
-          <div className="mx-auto mb-3 w-fit rounded-2xl border border-white/20 bg-white/10 p-2.5 backdrop-blur-md">
-            <BatikMatchMascot size={52} />
-          </div>
-          <h2 className="font-serif text-xl font-extrabold sm:text-3xl">
-            Mulai Eksplorasi Wastra dengan BatikMatch
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#D5D2CA]/90 sm:text-sm">
-            Masuk ke ruang kerja studio untuk memindai foto kain batik secara langsung, membandingkan detail ornamen, dan memperkaya wawasan budaya Nusantara.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/studio"
-              className="rounded-full bg-[#AD7559] px-7 py-3 text-xs font-extrabold text-white shadow-md transition hover:scale-[1.02] hover:brightness-105"
-            >
-              ✦ Masuk ke Studio Pindai
-            </Link>
-            <Link
-              to="/jelajah"
-              className="rounded-full border border-white/25 bg-white/10 px-6 py-3 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20"
-            >
-              Lihat 15 Kelas Motif
-            </Link>
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(214,174,136,0.22) 0%, rgba(176,126,84,0.38) 52%, rgba(132,86,50,0.54) 100%)",
+          }}
+          aria-hidden="true"
+        />
+          <div className="relative z-10">
+            <div className="mx-auto mb-3 w-fit rounded-2xl border border-white/20 bg-white/10 p-2.5 backdrop-blur-md">
+              <BatikMatchMascot size={52} />
+            </div>
+            <h2 className="font-serif text-xl font-extrabold sm:text-3xl">
+              <span className="">Mulai Eksplorasi Wastra dengan BatikMatch</span>
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#FFF8F0] sm:text-sm">
+              Masuk ke ruang kerja studio untuk memindai foto kain batik secara langsung, membandingkan detail ornamen, dan memperkaya wawasan budaya Nusantara.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/studio"
+                className="rounded-full bg-[#AD7559] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:brightness-105"
+              >
+                + Masuk ke Studio Pindai
+              </Link>
+              <Link
+                to="/jelajah"
+                className="rounded-full border border-[#6B3E21]/30 bg-[#FFF8F1]/80 px-5 py-2.5 text-xs font-bold text-[#2B170A] backdrop-blur-xs transition hover:bg-[#FFF8F1]"
+              >
+                Lihat 15 Kelas Motif
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="mt-8 border-t border-[#432912]/12 bg-[#EFE4D8]/70 backdrop-blur-xs">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-3">
+      <footer className="mt-16 border-t border-[#432912]/10 bg-[#ECE5DC]/75">
+        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 md:grid-cols-3 lg:px-10">
           {/* Kolom 1: Identitas Platform */}
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2.5">
-              <BatikMatchMascot size={30} />
-              <div>
-                <p className="font-serif text-base font-extrabold text-[#2D1A0B]">BatikMatch</p>
-                <p className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">
-                  Wastra AI Studio
-                </p>
-              </div>
-            </div>
+          <div className="space-y-3">
+            <BatikMatchLogo size={36} />
             <p className="text-xs leading-relaxed text-[#432912]/75">
               Platform pengenalan pola dan ensiklopedia digital 15 motif batik Nusantara berbasis{" "}
               <strong>EfficientNet-B0</strong> dan pencarian kemiripan vektor <strong>Cosine Similarity</strong>.
@@ -556,14 +556,14 @@ export default function LandingPage() {
               Sains Data Terapan &bull; Politeknik Elektronika Negeri Surabaya (PENS)
             </p>
             <ul className="grid grid-cols-1 gap-1.5 text-xs text-[#2D1A0B] sm:grid-cols-2">
-              <li className="rounded-xl border border-[#DFD1C3] bg-white/75 px-3 py-1.5 font-semibold">
+              <li className="rounded-xl border border-[#F3EDE6] bg-white/75 px-3 py-1.5 font-semibold">
                 Linda Anggara Wati
               </li>
-              <li className="rounded-xl border border-[#DFD1C3] bg-white/75 px-3 py-1.5 font-semibold">
+              <li className="rounded-xl border border-[#F3EDE6] bg-white/75 px-3 py-1.5 font-semibold">
                 Yuhanidz Habibah
               </li>
-              <li className="rounded-xl border border-[#DFD1C3] bg-white/75 px-3 py-1.5 font-semibold">Intan Azzuhra Permadani</li>
-              <li className="rounded-xl border border-[#DFD1C3] bg-white/75 px-3 py-1.5 font-semibold">Siti Cholilah Mi&apos;Rodtul Rohma</li>
+              <li className="rounded-xl border border-[#F3EDE6] bg-white/75 px-3 py-1.5 font-semibold">Intan Azzuhra Permadani</li>
+              <li className="rounded-xl border border-[#F3EDE6] bg-white/75 px-3 py-1.5 font-semibold">Siti Cholilah Mi&apos;Rodtul Rohma</li>
             </ul>
             <p className="pt-0.5 text-[11px] text-[#6E5440]">
               Kolaborasi proyek via{" "}

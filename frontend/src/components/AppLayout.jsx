@@ -105,7 +105,7 @@ export default function AppLayout({ children }) {
   return (
     <div className="flex min-h-screen text-[#432912] selection:bg-[#AD7559]/30">
       <aside
-        className={`glass-panel sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r border-white/60 transition-all duration-300 ease-out lg:flex ${
+        className={`border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r border-white/60 transition-all duration-300 ease-out lg:flex ${
           sidebarTutup ? "w-[84px] px-3 py-5" : "w-64 p-5"
         }`}
       >
@@ -120,7 +120,7 @@ export default function AppLayout({ children }) {
               onClick={toggleSidebar}
               title={sidebarTutup ? "Buka Sidebar (Ctrl+B)" : "Tutup Sidebar (Ctrl+B)"}
               aria-label={sidebarTutup ? "Buka Sidebar" : "Tutup Sidebar"}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#C59C8A]/50 bg-white/75 text-xs font-bold text-[#432912] shadow-2xs transition hover:bg-[#AD7559] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#C59C8A]/50 bg-white/75 text-xs font-bold text-[#432912] shadow-2xs transition hover:bg-[#AD7559] hover:text-[#2B170A]"
             >
               {sidebarTutup ? "»" : "«"}
             </button>
@@ -153,7 +153,7 @@ export default function AppLayout({ children }) {
                       sidebarTutup ? "justify-center px-0" : "justify-between px-4"
                     } ${
                       isActive
-                        ? "bg-[#AD7559] text-white shadow-[0_8px_20px_rgba(173,117,89,0.28)]"
+                        ? "bg-[#AD7559] text-[#2B170A] shadow-[0_8px_20px_rgba(173,117,89,0.28)]"
                         : terkunci
                           ? "text-[#432912]/45 hover:bg-white/45 hover:text-[#432912]/75"
                           : "text-[#432912]/70 hover:bg-white/65 hover:text-[#432912]"
@@ -180,96 +180,54 @@ export default function AppLayout({ children }) {
             <Link
               to="/studio"
               title="Pindai Foto Baru"
-              className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#AD7559] text-base font-bold text-white shadow-sm transition hover:brightness-105"
+              className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#AD7559] text-base font-bold text-[#2B170A] shadow-sm transition hover:brightness-105"
             >
               +
             </Link>
           ) : (
-            <div className="rounded-2xl bg-gradient-to-br from-[#85522F] to-[#432912] p-4 text-white shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold tracking-wider text-[#C59C8A] uppercase">
-                  Model CNN
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Siap
-                </span>
+            <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-[#2B170A] p-4 text-[#2B170A] shadow-sm">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Batik_Parang_Kusumo.jpg/640px-Batik_Parang_Kusumo.jpg"
+                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/motif/sidomukti.jpg"; }}
+                alt="Tekstur kain batik klasik khas Jawa"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+                loading="lazy"
+              />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(122, 72, 36, 0.78) 0%, rgba(154, 96, 52, 0.66) 55%, rgba(110, 63, 29, 0.76) 100%)",
+                }}
+              />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold tracking-wider text-[#F6DEC6] uppercase">
+                    Model CNN
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Siap
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-semibold leading-snug text-[#FAF8F5]">
+                  {KATALOG.length} Kelas Motif Batik Nusantara
+                </p>
+                <Link
+                  to="/studio"
+                  className="mt-3 flex w-full items-center justify-center rounded-xl bg-[#AD7559] py-2 text-xs font-bold text-[#2B170A] transition hover:brightness-105"
+                >
+                  + Pindai Foto Baru
+                </Link>
               </div>
-              <p className="mt-1 text-xs font-semibold leading-snug text-[#F3F1ED]">
-                {KATALOG.length} Kelas Motif Batik Nusantara
-              </p>
-              <Link
-                to="/studio"
-                className="mt-3 flex w-full items-center justify-center rounded-xl bg-[#AD7559] py-2 text-xs font-bold text-white transition hover:brightness-105"
-              >
-                + Pindai Foto Baru
-              </Link>
             </div>
-          )}
 
-          {user ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Keluar dari Akun"
-              className={`flex w-full items-center rounded-xl py-2 text-xs font-semibold text-red-900/80 transition hover:bg-red-900/10 ${
-                sidebarTutup ? "justify-center px-0" : "justify-between px-3"
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <Ikon d={IKON.user} size={16} />
-                {!sidebarTutup && <span>Keluar ({role.toUpperCase()})</span>}
-              </span>
-              {!sidebarTutup && <span className="text-[10px] font-bold">⎋</span>}
-            </button>
-          ) : (
-            <Link
-              to="/admin/login"
-              title="Masuk / Panel Admin"
-              className={`flex items-center rounded-xl py-2 text-xs font-semibold text-[#432912]/70 transition hover:bg-white/60 hover:text-[#432912] ${
-                sidebarTutup ? "justify-center px-0" : "justify-between px-3"
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <Ikon d={IKON.user} size={16} />
-                {!sidebarTutup && <span className="truncate">Masuk Akun</span>}
-              </span>
-              {!sidebarTutup && (
-                <span className="rounded-full bg-[#AD7559]/15 px-2 py-0.5 text-[9px] font-bold text-[#85522F] uppercase">
-                  GUEST
-                </span>
-              )}
-            </Link>
           )}
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-white/50 bg-[#F3F1ED]/75 px-5 py-3 backdrop-blur-xl lg:px-10">
+        <header className="sticky top-0 z-20 border-b border-white/50 bg-[#FAF8F5]/75 px-5 py-3 backdrop-blur-xl lg:px-10">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                title="Buka / Tutup Sidebar (Ctrl+B)"
-                className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[#C59C8A]/50 bg-white/80 text-[#432912] transition hover:bg-[#AD7559] hover:text-white lg:flex"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <path d="M9 3v18" />
-                </svg>
-              </button>
-
-              <Link to="/" className="lg:hidden">
-                <BatikMatchLogo size={34} showTagline={false} />
-              </Link>
-
-              <div className="hidden sm:block">
-                <p className="text-xs font-extrabold text-[#432912]">
-                  {JUDUL_RUTE[pathname] || "BatikMatch Studio"}
-                </p>
-              </div>
-            </div>
-
             <div className="flex items-center gap-2.5">
               <span className="hidden items-center gap-1.5 rounded-full border border-[#C59C8A]/50 bg-white/80 px-3 py-1.5 text-[10px] font-bold text-[#432912]/80 md:inline-flex">
                 <span className={`h-2 w-2 rounded-full ${statusApi === "online" ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -279,7 +237,7 @@ export default function AppLayout({ children }) {
               {pathname !== "/studio" && (
                 <Link
                   to="/studio"
-                  className="rounded-full bg-[#AD7559] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:brightness-105"
+                  className="rounded-full bg-[#AD7559] px-4 py-2 text-xs font-bold text-[#2B170A] shadow-2xs transition hover:brightness-105"
                 >
                   + Pindai Foto
                 </Link>
@@ -301,7 +259,7 @@ export default function AppLayout({ children }) {
                     </button>
 
                     {menuAkunBuka && (
-                      <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/80 bg-[#F3F1ED]/95 p-2 shadow-xl backdrop-blur-xl">
+                      <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/80 bg-[#FAF8F5]/95 p-2 shadow-xl backdrop-blur-xl">
                         <div className="border-b border-[#432912]/10 px-3 py-2">
                           <p className="truncate text-xs font-bold text-[#432912]">{user.nama}</p>
                           <p className="truncate text-[10px] text-[#432912]/60">{user.email}</p>
@@ -352,7 +310,7 @@ export default function AppLayout({ children }) {
 
       {drawerMobileBuka && (
         <div className="fixed inset-0 z-40 flex flex-col justify-end bg-[#2B170A]/60 backdrop-blur-xs lg:hidden">
-          <div className="rounded-t-[30px] border-t border-white/80 bg-[#F3F1ED] p-6 shadow-2xl">
+          <div className="rounded-t-[30px] border-t border-white/80 bg-[#FAF8F5] p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <BatikMatchLogo size={34} showTagline={false} />
               <button
@@ -375,7 +333,7 @@ export default function AppLayout({ children }) {
                     className={({ isActive }) =>
                       `flex items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-xs font-bold ${
                         isActive
-                          ? "bg-[#AD7559] text-white"
+                          ? "bg-[#AD7559] text-[#2B170A]"
                           : terkunci
                             ? "bg-white/50 text-[#432912]/50"
                             : "bg-white/80 text-[#432912]"
@@ -404,7 +362,7 @@ export default function AppLayout({ children }) {
               ) : (
                 <Link
                   to="/admin/login"
-                  className="flex w-full items-center justify-center rounded-full bg-[#432912] py-2.5 text-xs font-bold text-white"
+                  className="flex w-full items-center justify-center rounded-full bg-[#432912] py-2.5 text-xs font-bold text-[#2B170A]"
                 >
                   Masuk sebagai Kolektor / Admin
                 </Link>
@@ -416,7 +374,7 @@ export default function AppLayout({ children }) {
 
       <nav
         aria-label="Menu bawah"
-        className="glass-panel fixed inset-x-0 bottom-0 z-30 flex h-[66px] items-center justify-around px-2 lg:hidden"
+        className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] fixed inset-x-0 bottom-0 z-30 flex h-[66px] items-center justify-around px-2 lg:hidden"
       >
         {MENU.slice(1, 5).map((m) => (
           <NavLink

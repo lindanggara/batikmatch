@@ -62,7 +62,7 @@ export default function ResultPage() {
 
   if (error) {
     return (
-      <div className="glass-panel mx-auto max-w-md rounded-[28px] p-8 text-center">
+      <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] mx-auto max-w-md rounded-[28px] p-8 text-center">
         <p role="alert" className="text-sm font-bold text-red-800">{error}</p>
         <Link to="/studio" className="mt-5 inline-flex h-11 items-center rounded-full bg-[#AD7559] px-7 text-xs font-bold text-white">
           Coba lagi
@@ -70,12 +70,108 @@ export default function ResultPage() {
       </div>
     );
   }
+  const [tahapAktif, setTahapAktif] = useState(0);
+  const [siapTampil, setSiapTampil] = useState(false);
 
-  if (!hasil) {
+  useEffect(() => {
+    if (!file && !contohId) return;
+    setTahapAktif(0);
+    setSiapTampil(false);
+
+    const t1 = setTimeout(() => setTahapAktif(1), 550);
+    const t2 = setTimeout(() => setTahapAktif(2), 1100);
+    const t3 = setTimeout(() => setTahapAktif(3), 1650);
+    const tReady = setTimeout(() => setSiapTampil(true), 2150);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(tReady);
+    };
+  }, [file, contohId]);
+
+  if (!hasil || !siapTampil) {
+    const daftarLangkah = [
+      {
+        judul: "Membaca & menyiapkan citra",
+        deskripsi: file ? `Memproses berkas ${file.name || "foto unggahan"}` : "Memuat data sampel katalog motif",
+      },
+      {
+        judul: "Menyelaraskan area motif",
+        deskripsi: "Menyesuaikan framing pola kain dan ketajaman ornamen",
+      },
+      {
+        judul: "Mengekstraksi fitur visual",
+        deskripsi: "Membaca tekstur, isen-isen, dan vektor kemiripan motif",
+      },
+      {
+        judul: "Mencocokkan katalog wastra",
+        deskripsi: "Menyusun peringkat motif teratas dan referensi budaya",
+      },
+    ];
+
     return (
-      <div role="status" className="flex min-h-[55vh] flex-col items-center justify-center gap-4">
-        <div className="pola-kawung h-20 w-20 animate-pulse rounded-full shadow-lg ring-4 ring-white" />
-        <p className="text-sm font-bold text-[#432912]">Mengenali pola motif batik...</p>
+      <div
+        role="status"
+        className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B170A]/50 p-4 backdrop-blur-md"
+      >
+        <div className="w-full max-w-md rounded-[28px] border border-white/75 bg-[#FFFFFF]/95 p-6 text-[#432912] shadow-2xl">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#C59C8A]/50 bg-white shadow-xs">
+              <div
+                className="pola-kawung h-8 w-8 animate-spin rounded-full"
+                style={{ animationDuration: "3.5s" }}
+              />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#432912]">Sedang menganalisis motif...</h2>
+              <p className="text-xs font-medium text-[#432912]/65">
+                {file ? "Pemindaian citra kain batik" : "Penelusuran motif referensi"}
+              </p>
+            </div>
+          </div>
+
+          <ul className="mt-5 space-y-3.5">
+            {daftarLangkah.map((item, idx) => {
+              const status =
+                idx < tahapAktif ? "done" : idx === tahapAktif ? "active" : "pending";
+
+              return (
+                <li key={item.judul} className="flex items-start gap-3">
+                  {status === "done" && (
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2E7D5B] text-xs font-bold text-white shadow-2xs">
+                      &#10003;
+                    </span>
+                  )}
+                  {status === "active" && (
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#AD7559] bg-white">
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#AD7559] border-t-transparent" />
+                    </span>
+                  )}
+                  {status === "pending" && (
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#432912]/10 text-[11px] font-bold text-[#432912]/60">
+                      {idx + 1}
+                    </span>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`text-xs font-bold leading-snug ${
+                        status === "pending" ? "text-[#432912]/55" : "text-[#432912]"
+                      }`}
+                    >
+                      {item.judul}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#432912]/65">
+                      {item.deskripsi}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     );
   }
@@ -141,7 +237,7 @@ export default function ResultPage() {
               </span>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-[#D5D2CA]/90">
+            <p className="mt-2 text-xs leading-relaxed text-[#E6DDD3]/90">
               {t.ciri}
             </p>
 
@@ -176,7 +272,7 @@ export default function ResultPage() {
             </div>
           )}
 
-          <div className="glass-panel rounded-[32px] p-6 sm:p-7">
+          <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] rounded-[32px] p-6 sm:p-7">
             <span className="text-[11px] font-bold tracking-widest text-[#AD7559] uppercase">
               Ensiklopedia Wastra Nusantara
             </span>
@@ -256,7 +352,7 @@ export default function ResultPage() {
 
             {/* 3 Kartu Metadata Warm Latte Glass */}
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="card-motion motion-breath motion-reveal glass-latte rounded-2xl p-4">
+              <div className="card-motion motion-breath motion-reveal border border-[#E8DFD5] bg-white text-[#2B170A] rounded-2xl p-4">
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#AD7559]" />
                   <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Daerah Asal</span>
@@ -264,7 +360,7 @@ export default function ResultPage() {
                 <p className="mt-1.5 text-sm font-bold text-[#432912]">{t.daerah}</p>
               </div>
 
-              <div className="card-motion motion-breath motion-reveal glass-latte rounded-2xl p-4">
+              <div className="card-motion motion-breath motion-reveal border border-[#E8DFD5] bg-white text-[#2B170A] rounded-2xl p-4">
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#AD7559]" />
                   <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Aliran Wastra</span>
@@ -272,7 +368,7 @@ export default function ResultPage() {
                 <p className="mt-1.5 text-sm font-bold text-[#432912]">{t.aliran || "Klasik Nusantara"}</p>
               </div>
 
-              <div className="card-motion motion-breath motion-reveal glass-latte rounded-2xl p-4">
+              <div className="card-motion motion-breath motion-reveal border border-[#E8DFD5] bg-white text-[#2B170A] rounded-2xl p-4">
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#AD7559]" />
                   <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Skor Kemiripan</span>

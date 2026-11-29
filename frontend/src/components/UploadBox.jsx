@@ -2,12 +2,20 @@ import { useRef, useState } from "react";
 
 const MAKS_MB = 10;
 
+const CONTOH_MOTIF = [
+  { id: "kawung", nama: "Kawung", src: "/motif/kawung.jpg" },
+  { id: "parang", nama: "Parang", src: "/motif/parang.jpg" },
+  { id: "megamendung", nama: "Megamendung", src: "/motif/megamendung.jpg" },
+  { id: "sekar-jagad", nama: "Sekar Jagad", src: "/motif/sekar-jagad.jpg" },
+];
+
 // Props: onFile(file) dipanggil saat foto valid dipilih. onCamera() opsional untuk tombol kamera.
 // Kalau komponen lama memakai nama prop lain (onSelect / onChange), tetap dikenali.
 export default function UploadBox({ onFile, onSelect, onChange, onCamera, disabled }) {
   const inputRef = useRef(null);
   const [error, setError] = useState("");
   const [drag, setDrag] = useState(false);
+  const [memuatContoh, setMemuatContoh] = useState(null);
   const kirim = onFile || onSelect || onChange;
 
   function proses(file) {
@@ -22,6 +30,24 @@ export default function UploadBox({ onFile, onSelect, onChange, onCamera, disabl
       return;
     }
     kirim?.(file);
+  }
+
+  async function pilihContoh(item) {
+    if (disabled || memuatContoh) return;
+    setError("");
+    setMemuatContoh(item.id);
+    try {
+      const res = await fetch(item.src);
+      if (!res.ok) throw new Error("Gagal memuat contoh motif.");
+      const blob = await res.blob();
+      const tipe = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
+      const file = new File([blob], `${item.id}.jpg`, { type: tipe });
+      kirim?.(file);
+    } catch {
+      setError(`Contoh ${item.nama} gagal dimuat. Coba unggah foto manual.`);
+    } finally {
+      setMemuatContoh(null);
+    }
   }
 
   return (
@@ -70,7 +96,38 @@ export default function UploadBox({ onFile, onSelect, onChange, onCamera, disabl
           onChange={(e) => { proses(e.target.files?.[0]); e.target.value = ""; }}
         />
 
-        <p className="text-center text-sm text-mute">JPG atau PNG, maksimal {MAKS_MB} MB</p>
+        <p className="text-center text-sm text-mute">JPG, PNG, atau WEBP • Maksimal {MAKS_MB} MB</p>
+
+        <div className="w-full border-t border-nila/15 pt-4">
+          <p className="mb-2.5 text-center text-[11px] font-bold tracking-wider text-mute uppercase">
+            Uji Coba Cepat Contoh Motif
+          </p>
+          <div className="grid grid-cols-4 gap-2">
+            {CONTOH_MOTIF.map((item) => {
+              const sedangDimuat = memuatContoh === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={disabled || Boolean(memuatContoh)}
+                  onClick={() => pilihContoh(item)}
+                  className="group flex flex-col items-center gap-1.5 rounded-2xl border border-nila/15 bg-white/70 p-1.5 text-center transition hover:-translate-y-0.5 hover:border-nila/40 hover:bg-white disabled:opacity-50"
+                >
+                  <img
+                    src={item.src}
+                    alt={item.nama}
+                    className="h-11 w-full rounded-xl object-cover"
+                    loading="lazy"
+                  />
+                  <span className="w-full truncate text-[10px] font-bold text-malam">
+                    {sedangDimuat ? "..." : item.nama}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {error && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-2 text-center text-sm font-medium text-red-800">
             {error}

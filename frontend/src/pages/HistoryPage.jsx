@@ -95,7 +95,7 @@ export default function HistoryPage() {
       </div>
 
       {daftar.length === 0 ? (
-        <div className="glass-panel rounded-[32px] p-12 text-center">
+        <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] rounded-[32px] p-12 text-center">
           <p className="text-base font-bold text-[#432912]">Belum ada riwayat pemindaian</p>
           <p className="mt-1 text-xs text-[#432912]/60">
             Unggah foto batik atau pilih sampel motif di Studio Pindai untuk mulai mencatat riwayat.

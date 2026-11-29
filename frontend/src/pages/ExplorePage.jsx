@@ -27,7 +27,7 @@ export default function ExplorePage() {
   return (
     <div className="space-y-7">
       {/* Header Katalog + Unduh Dataset */}
-      <div className="glass-panel flex flex-col justify-between gap-5 rounded-[32px] p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] flex flex-col justify-between gap-5 rounded-[32px] p-6 sm:p-8 lg:flex-row lg:items-center">
         <div>
           <span className="text-[11px] font-bold tracking-widest text-[#AD7559] uppercase">
             Dataset Referensi &bull; {KATALOG.length} Kelas Motif
@@ -73,7 +73,7 @@ export default function ExplorePage() {
           value={cari}
           onChange={(e) => setCari(e.target.value)}
           placeholder="Cari nama motif, daerah asal, atau ciri ornamen..."
-          className="glass-panel w-full rounded-full px-5 py-2.5 text-xs font-medium text-[#432912] placeholder-[#432912]/45 focus:outline-none sm:max-w-sm"
+          className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] w-full rounded-full px-5 py-2.5 text-xs font-medium text-[#432912] placeholder-[#432912]/45 focus:outline-none sm:max-w-sm"
         />
 
         <div className="flex flex-wrap gap-1.5">
@@ -96,7 +96,7 @@ export default function ExplorePage() {
 
       {/* Grid 15 Motif */}
       {hasilFilter.length === 0 ? (
-        <div className="glass-panel rounded-[28px] p-10 text-center">
+        <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] rounded-[28px] p-10 text-center">
           <p className="text-sm font-bold text-[#432912]">Motif tidak ditemukan</p>
           <button
             type="button"

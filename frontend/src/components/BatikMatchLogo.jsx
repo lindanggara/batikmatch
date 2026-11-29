@@ -25,11 +25,11 @@ export function BatikMatchMascot({ size = 42, className = "" }) {
       {/* Sayap Kiri & Kanan Bermotif Kawung */}
       <ellipse cx="20" cy="36" rx="7" ry="10" transform="rotate(-18 20 36)" fill="#AD7559" />
       <ellipse cx="44" cy="36" rx="7" ry="10" transform="rotate(18 44 36)" fill="#AD7559" />
-      <circle cx="19" cy="35" r="2" fill="#F3F1ED" opacity="0.7" />
-      <circle cx="45" cy="35" r="2" fill="#F3F1ED" opacity="0.7" />
+      <circle cx="19" cy="35" r="2" fill="#FAF8F5" opacity="0.7" />
+      <circle cx="45" cy="35" r="2" fill="#FAF8F5" opacity="0.7" />
 
       {/* Badan Maskot Bulat Menggemaskan */}
-      <rect x="21" y="21" width="22" height="26" rx="11" fill="#F3F1ED" />
+      <rect x="21" y="21" width="22" height="26" rx="11" fill="#FAF8F5" />
 
       {/* Hiasan Kawung Mini di Dahi */}
       <circle cx="32" cy="25.5" r="1.4" fill="#AD7559" />
@@ -49,7 +49,7 @@ export function BatikMatchMascot({ size = 42, className = "" }) {
       <path d="M30 36.5L32 39.2L34 36.5H30Z" fill="#AD7559" />
 
       {/* Aksen Kilau Bintang */}
-      <path d="M47 17L48 19.5L50.5 20.5L48 21.5L47 24L46 21.5L43.5 20.5L46 19.5L47 17Z" fill="#F3F1ED" />
+      <path d="M47 17L48 19.5L50.5 20.5L48 21.5L47 24L46 21.5L43.5 20.5L46 19.5L47 17Z" fill="#FAF8F5" />
 
       <defs>
         <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">

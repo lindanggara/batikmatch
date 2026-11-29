@@ -62,17 +62,32 @@ export default function FavoritesPage() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(105deg, rgba(36,19,8,0.90) 0%, rgba(58,32,14,0.78) 55%, rgba(92,53,28,0.68) 100%)",
+                  "linear-gradient(95deg, rgba(92, 54, 26, 0.68) 0%, rgba(138, 86, 46, 0.45) 55%, rgba(176, 126, 84, 0.25) 100%)",
               }}
             />
 
+            <img
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH2rAfXgJkzVZyIpOzJVUts1SClvssj18tgHAbRfh2HQp9FXWiUozloFw&s=10"
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/motif/sekarjagad.jpg"; }}
+              alt="Latar kain batik Nusantara"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
+              loading="eager"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(95deg, rgba(92, 54, 26, 0.68) 0%, rgba(138, 86, 46, 0.45) 55%, rgba(176, 126, 84, 0.25) 100%)",
+              }}
+              aria-hidden="true"
+            />
             <div className="relative z-10 flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
               <div className="flex flex-col items-center gap-5 sm:flex-row">
-                <div className="animate-float-card flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-2xl text-[#F4D5B8] shadow-md backdrop-blur-md">
+                <div className="animate-float-card flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-2xl text-[#FFF6EA] shadow-md backdrop-blur-md">
                   &#9825;
                 </div>
                 <div>
-                  <span className="inline-block rounded-full border border-[#E5BFA9]/35 bg-white/10 px-3 py-0.5 text-[10px] font-bold tracking-wider text-[#F4D5B8] uppercase backdrop-blur-xs">
+                  <span className="inline-block rounded-full border border-[#E5BFA9]/35 bg-white/10 px-3 py-0.5 text-[10px] font-bold tracking-wider text-[#FFF6EA] uppercase backdrop-blur-xs">
                     Galeri Kurasi Pribadi
                   </span>
                   <h2 className="mt-1.5 text-lg font-extrabold text-white">

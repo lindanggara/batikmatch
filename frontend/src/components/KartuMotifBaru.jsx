@@ -85,11 +85,11 @@ export default function KartuMotifBaru({ motif, favorit, onToggle, label }) {
           {motif.daerah}
         </span>
 
-        <h3 className="mt-1.5 break-words text-lg font-bold leading-snug tracking-tight text-white">
+        <h3 className="mt-1.5 break-normal text-base font-bold leading-snug tracking-tight text-white">
           {motif.nama}
         </h3>
 
-        <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#D5D2CA]/90">
+        <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#E6DDD3]/90">
           {motif.ciri || `Motif batik tradisional khas ${motif.daerah} dengan detail ornamen klasik Nusantara.`}
         </p>
 
@@ -104,7 +104,7 @@ export default function KartuMotifBaru({ motif, favorit, onToggle, label }) {
 
         {/* Tombol Pil Putih Utuh di Bawah */}
         <div className="mt-4">
-          <span className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#FAF6F2] text-xs font-extrabold text-[#432912] shadow-md transition-all duration-300 group-hover:bg-white group-hover:scale-[1.02]"><span>Lihat Detail Motif</span><span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span></span>
+          <span className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#FFFFFF] text-xs font-extrabold text-[#432912] shadow-md transition-all duration-300 group-hover:bg-white group-hover:scale-[1.02]"><span>Lihat Detail Motif</span><span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span></span>
         </div>
       </div>
     </article>

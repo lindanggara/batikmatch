@@ -159,7 +159,7 @@ export default function AdminLoginPage() {
           )}
 
           {/* Pemilih Peran (Admin / Kurator vs Kolektor) */}
-          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5D7CA] bg-[#EFE6DC] p-1">
+          <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#F5F0EA] bg-[#EFE6DC] p-1">
             {[
               { id: "admin", label: "Admin / Kurator" },
               { id: "user", label: "Kolektor (User)" },
@@ -226,7 +226,7 @@ export default function AdminLoginPage() {
                   placeholder="Contoh: Sari Wijaya"
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
-                  className="w-full rounded-xl border border-[#DFD1C3] bg-white px-4 py-3 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
+                  className="w-full rounded-xl border border-[#F3EDE6] bg-white px-4 py-3 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
                 />
               </div>
             )}
@@ -242,7 +242,7 @@ export default function AdminLoginPage() {
                 placeholder={role === "admin" ? "Masukkan username admin" : "nama@email.com"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#DFD1C3] bg-white px-4 py-3 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
+                className="w-full rounded-xl border border-[#F3EDE6] bg-white px-4 py-3 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
               />
             </div>
 
@@ -258,7 +258,7 @@ export default function AdminLoginPage() {
                   placeholder={role === "user" && modeUser === "register" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
                   value={sandi}
                   onChange={(e) => setSandi(e.target.value)}
-                  className="w-full rounded-xl border border-[#DFD1C3] bg-white px-4 py-3 pr-10 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
+                  className="w-full rounded-xl border border-[#F3EDE6] bg-white px-4 py-3 pr-10 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -320,14 +320,14 @@ export default function AdminLoginPage() {
 
           {/* Pemisah & Opsi Akses Tamu (Hanya Studio Pindai) */}
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#E5D7CA]" />
+            <div className="h-px flex-1 bg-[#F5F0EA]" />
             <span className="text-[11px] font-medium text-[#8C705A]">atau lanjutkan sebagai tamu</span>
-            <div className="h-px flex-1 bg-[#E5D7CA]" />
+            <div className="h-px flex-1 bg-[#F5F0EA]" />
           </div>
 
           <Link
             to="/studio"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD1C3] bg-white py-2.5 text-xs font-bold text-[#2D1A0B] transition hover:border-[#AD7559] hover:text-[#AD7559]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F3EDE6] bg-white py-2.5 text-xs font-bold text-[#2D1A0B] transition hover:border-[#AD7559] hover:text-[#AD7559]"
           >
             <span>Buka Studio Pindai (Mode Tamu)</span>
           </Link>

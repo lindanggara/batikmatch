@@ -137,7 +137,7 @@ export default function ComparePage() {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   aktif
                     ? "bg-[#432912] text-white shadow-xs"
-                    : "border border-[#DFD1C3] bg-white/80 text-[#432912] hover:bg-white"
+                    : "border border-[#F3EDE6] bg-white/80 text-[#432912] hover:bg-white"
                 }`}
               >
                 {c.label}
@@ -148,9 +148,9 @@ export default function ComparePage() {
       </div>
 
       {/* Kotak Pemilih Motif & Bingkai Perbandingan Gambar (Tetap Seperti Semula) */}
-      <section className="overflow-hidden rounded-[28px] border border-[#E5D7CA] bg-[#FAF6F2] p-5 shadow-xs sm:p-6">
+      <section className="overflow-hidden rounded-[28px] border border-[#F5F0EA] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
         <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2D4C6] bg-white px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#F5F0EA] bg-white px-3.5 py-2.5">
             <span className="shrink-0 rounded-full bg-[#3D2310] px-2.5 py-0.5 text-[11px] font-bold text-white">
               Kiri
             </span>
@@ -172,7 +172,7 @@ export default function ComparePage() {
             type="button"
             onClick={tukarMotif}
             title="Tukar posisi motif kiri dan kanan"
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#DFD1C3] bg-white text-[#432912] shadow-2xs transition hover:border-[#AD7559] hover:text-[#AD7559]"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#F3EDE6] bg-white text-[#432912] shadow-2xs transition hover:border-[#AD7559] hover:text-[#AD7559]"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M7 10h14l-4-4" />
@@ -180,7 +180,7 @@ export default function ComparePage() {
             </svg>
           </button>
 
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2D4C6] bg-white px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#F5F0EA] bg-white px-3.5 py-2.5">
             <span className="shrink-0 rounded-full bg-[#AD7559] px-2.5 py-0.5 text-[11px] font-bold text-white">
               Kanan
             </span>
@@ -200,7 +200,7 @@ export default function ComparePage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE0D5] pt-4">
-          <div className="inline-flex rounded-full border border-[#E2D4C6] bg-[#F2E9E0] p-1">
+          <div className="inline-flex rounded-full border border-[#F5F0EA] bg-[#F2E9E0] p-1">
             <button
               type="button"
               onClick={() => setModeTampilan("berdampingan")}
@@ -231,7 +231,7 @@ export default function ComparePage() {
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
               perbesar
                 ? "border-[#AD7559] bg-[#AD7559] text-white"
-                : "border-[#DFD1C3] bg-white text-[#432912] hover:border-[#AD7559]"
+                : "border-[#F3EDE6] bg-white text-[#432912] hover:border-[#AD7559]"
             }`}
           >
             <svg
@@ -258,7 +258,7 @@ export default function ComparePage() {
             ].map(({ item, src, sisi, badgeColor }) => (
               <div
                 key={sisi}
-                className="group relative h-[290px] overflow-hidden rounded-[22px] border border-[#E2D4C6] bg-[#2D1A0B]"
+                className="group relative h-[290px] overflow-hidden rounded-[22px] border border-[#F5F0EA] bg-[#2D1A0B]"
               >
                 <img
                   src={src}
@@ -284,7 +284,7 @@ export default function ComparePage() {
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            <div className="relative h-[320px] w-full overflow-hidden rounded-[22px] border border-[#E2D4C6] bg-[#2D1A0B] select-none">
+            <div className="relative h-[320px] w-full overflow-hidden rounded-[22px] border border-[#F5F0EA] bg-[#2D1A0B] select-none">
               <img
                 src={gbrB}
                 alt={motifB.nama}
@@ -375,7 +375,7 @@ export default function ComparePage() {
         </div>
 
         {/* Baris Checklist Bulat dengan Garis Pemisah Dashed */}
-        <div className="mt-3 divide-y divide-dashed divide-[#DFD1C3]">
+        <div className="mt-3 divide-y divide-dashed divide-[#F3EDE6]">
           {barisChecklist.map((baris, idx) => (
             <div
               key={baris.id}
@@ -421,7 +421,7 @@ export default function ComparePage() {
         </div>
 
         {/* Legenda Ikon Bawah & Tautan Bedah Motif (Persis 3 Indikator Bawah Referensi) */}
-        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#E5D7CA] pt-5 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#F5F0EA] pt-5 sm:grid-cols-3">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#432912] text-xs font-bold text-white shadow-xs">
               ✓
@@ -440,7 +440,7 @@ export default function ComparePage() {
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FAF6F2] px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FFFFFF] px-3.5 py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D9CEC3] text-xs font-bold text-[#7A6858]">
                 ✕

@@ -67,27 +67,35 @@ export default function AboutPage() {
   return (
     <div className="space-y-8">
       {/* 1. Hero dengan Maskot BatikMatch & Tombol Unduh Dataset */}
-      <section className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#6B3E21] via-[#4D2C16] to-[#2B170A] p-7 text-white shadow-[0_22px_50px_rgba(43,23,10,0.24)] sm:p-10">
+      <section className="relative overflow-hidden rounded-[32px] border border-[#D4B396]/80 bg-[#DFC3A8] p-7 text-[#2B170A] shadow-[0_18px_42px_rgba(107,62,33,0.14)] sm:p-10">
         <img
-          src="/motif/banner-tentang.jpg"
-          alt=""
+          src="https://img.cnt.traveloka.com/tvlk/blog/2024/08/shutterstock_2306542419.jpg?tr=q-70,c-at_max,w-1000,h-600"
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/motif/gentongan.jpg"; }}
+          alt="Latar kain batik Nusantara"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+          loading="eager"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: "linear-gradient(95deg, rgba(66, 38, 18, 0.64) 0%, rgba(92, 54, 26, 0.46) 55%, rgba(66, 38, 18, 0.36) 100%)",
+          }}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
         />
 
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-[#C59C8A] backdrop-blur-md">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-[#C59C8A] backdrop-blur-md" style={{ backgroundColor: "rgba(43, 23, 10, 0.72)", color: "#FFF8F0", borderColor: "rgba(255, 248, 240, 0.35)" }}>
               <span>✦ Arsitektur Sistem &amp; Dokumentasi Dataset</span>
             </div>
-            <h1 className="font-serif mt-4 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="font-serif relative z-20 mt-4 text-2xl font-bold tracking-tight text-white sm:text-4xl" style={{ color: "#FFFFFF" }}>
               Tentang BatikMatch
             </h1>
-            <p className="mt-3 text-xs leading-relaxed text-[#D5D2CA]/90 sm:text-sm">
+            <p className="mt-3 text-xs leading-relaxed text-[#FFF8F0] sm:text-sm" style={{ color: "#FFFDF9" }}>
               BatikMatch adalah studio pengenalan dan komparasi motif batik berbasis Computer Vision (CNN + Content-Based Image Retrieval) yang dirancang untuk mendokumentasikan 15 ragam wastra Nusantara secara interaktif.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="relative z-20 mt-6 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => unduhDatasetCSV()}
@@ -98,7 +106,7 @@ export default function AboutPage() {
               <button
                 type="button"
                 onClick={() => unduhDatasetJSON()}
-                className="rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20"
+                className="rounded-full border border-[#F4D5B8]/35 bg-[#2B170A]/75 px-5 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-md transition hover:bg-[#2B170A]/90"
               >
                 ⬇ Metadata (.JSON)
               </button>
@@ -114,10 +122,10 @@ export default function AboutPage() {
           </div>
 
           {/* Kartu Maskot BatikMatch */}
-          <div className="flex flex-col items-center rounded-[28px] border border-white/20 bg-white/10 p-6 text-center backdrop-blur-xl">
+          <div className="flex flex-col items-center rounded-[28px] border border-[#C69C72]/80 bg-[#EAD4BC]/92 p-6 text-center shadow-md backdrop-blur-md">
             <BatikMatchMascot size={88} />
-            <p className="mt-3 text-sm font-extrabold text-white">BatikMatch AI</p>
-            <p className="text-[11px] text-[#C59C8A]">Maskot Lensa &amp; Canting Kawung</p>
+            <p className="mt-3 text-sm font-extrabold text-[#2B170A]">BatikMatch AI</p>
+            <p className="mt-1 inline-block rounded-full bg-[#2B170A]/65 px-3 py-0.5 text-[11px] font-medium text-[#F9E7D2]">Maskot Lensa &amp; Canting Kawung</p>
           </div>
         </div>
       </section>
@@ -125,12 +133,12 @@ export default function AboutPage() {
       {/* 2. Metrik Validasi Model & Dataset Card */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {METRIK_MODEL.map((m) => (
-          <div key={m.label} className="card-motion motion-breath motion-reveal glass-latte rounded-2xl p-5">
+          <div key={m.label} className="card-motion motion-breath motion-reveal rounded-2xl border border-[#D8B898] bg-gradient-to-br from-[#F7E9D9] via-[#FAF8F5] to-[#E4C7A8] p-5 text-[#2B170A]">
             <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">
               {m.label}
             </span>
-            <p className="mt-1.5 text-xl font-extrabold text-[#432912]">{m.nilai}</p>
-            <p className="mt-1 text-[11px] leading-snug text-[#432912]/65">{m.ket}</p>
+            <p className="mt-1.5 text-xl font-extrabold text-[#2B170A]">{m.nilai}</p>
+            <p className="mt-1 text-[11px] leading-snug text-[#4E2E17]/80">{m.ket}</p>
           </div>
         ))}
       </section>
@@ -138,7 +146,7 @@ export default function AboutPage() {
       {/* 3. Pipeline Arsitektur CNN */}
       <section className="grid gap-5 lg:grid-cols-3">
         {PIPELINE.map((p) => (
-          <div key={p.step} className="card-motion motion-tilt motion-reveal glass-panel rounded-[26px] p-6">
+          <div key={p.step} className="card-motion motion-tilt motion-reveal rounded-[26px] border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] p-6 text-[#2B170A]">
             <div className="flex items-center justify-between">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#AD7559] text-sm font-bold text-white">
                 {p.step}
@@ -155,7 +163,7 @@ export default function AboutPage() {
 
       {/* 4. Daftar 15 Kelas Dataset & FAQ */}
       <section className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="glass-panel rounded-[28px] p-6 sm:p-7">
+        <div className="rounded-[28px] border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] p-6 text-[#2B170A] sm:p-7">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[10px] font-bold tracking-wider text-[#AD7559] uppercase">
@@ -187,7 +195,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-[28px] p-6 sm:p-7">
+        <div className="rounded-[28px] border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] p-6 text-[#2B170A] sm:p-7">
           <span className="text-[10px] font-bold tracking-wider text-[#AD7559] uppercase">
             Panduan &amp; Bantuan
           </span>
@@ -206,7 +214,7 @@ export default function AboutPage() {
                     className="flex w-full items-center justify-between gap-4 text-left text-xs font-bold text-[#432912]"
                   >
                     <span>{item.tanya}</span>
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D5D2CA]/70 text-xs">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E6DDD3]/70 text-xs">
                       {terbuka ? "−" : "+"}
                     </span>
                   </button>

@@ -4,7 +4,7 @@ import { BatikMatchMascot } from "../components/BatikMatchLogo";
 export default function NotFoundPage() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-5">
-      <div className="glass-panel max-w-md rounded-[32px] p-8 text-center">
+      <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] max-w-md rounded-[32px] p-8 text-center">
         <div className="mx-auto w-fit rounded-3xl bg-[#432912]/10 p-3">
           <BatikMatchMascot size={76} />
         </div>

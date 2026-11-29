@@ -30,7 +30,7 @@ export default function AdminCollectionPage() {
     <div className="min-h-dvh">
       <header className="border-b border-batik-100 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/admin" className="text-sm text-batik-700 underline">â† Dasbor</Link>
+          <Link to="/admin" className="text-sm text-batik-700 underline">← Kembali</Link>
           <span className="font-bold text-batik-800">Kelola koleksi</span>
         </div>
       </header>

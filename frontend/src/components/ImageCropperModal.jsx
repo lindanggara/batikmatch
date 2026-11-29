@@ -61,6 +61,11 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
     setSeret(null);
   }
 
+  function resetFraming() {
+    setZoom(1.15);
+    setGeser({ x: 0, y: 0 });
+  }
+
   function terapkanPotongan() {
     try {
       const img = imgRef.current;
@@ -85,7 +90,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
       const rasio = Math.max(ukuran / nw, ukuran / nh) * zoom;
       const w = nw * rasio;
       const h = nh * rasio;
-      const skalaGeser = ukuran / 272;
+      const skalaGeser = ukuran / 248;
       const dx = (ukuran - w) / 2 + geser.x * skalaGeser;
       const dy = (ukuran - h) / 2 + geser.y * skalaGeser;
 
@@ -113,24 +118,25 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B170A]/75 p-4 backdrop-blur-md">
-      <div className="glass-panel w-full max-w-md rounded-[32px] p-6 text-[#432912] shadow-2xl">
-        <div className="flex items-center justify-between">
+      <div className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] my-auto max-h-[88vh] w-full max-w-md overflow-y-auto rounded-[32px] border border-white/50 bg-[#FFFFFF]/95 p-5 sm:p-6 text-[#432912] shadow-2xl">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[10px] font-bold tracking-widest text-[#AD7559] uppercase">
               Fokus Area Motif (1:1)
             </span>
-            <h2 className="text-lg font-extrabold">Sesuaikan Potongan Kain</h2>
+            <h2 className="text-lg font-extrabold leading-snug">Sesuaikan Potongan Kain</h2>
           </div>
           <button
             type="button"
             onClick={onBatal}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#432912]/10 text-xs font-bold hover:bg-[#432912] hover:text-white"
+            aria-label="Tutup modal potong kain"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#432912]/10 text-sm font-bold transition hover:bg-[#432912] hover:text-white"
           >
-            ✕
+            &times;
           </button>
         </div>
 
-        <p className="mt-1 text-xs text-[#432912]/65">
+        <p className="mt-1 text-xs leading-relaxed text-[#432912]/65">
           Geser dan perbesar pola kain agar motif utama memenuhi kotak fokus.
         </p>
 
@@ -142,7 +148,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
           onTouchStart={mulaiGeser}
           onTouchMove={saatGeser}
           onTouchEnd={hentiGeser}
-          className="relative mx-auto mt-4 h-[272px] w-[272px] cursor-grab overflow-hidden rounded-[26px] border-2 border-[#AD7559] bg-[#2B170A] shadow-inner active:cursor-grabbing select-none"
+          className="relative mx-auto mt-3.5 h-[248px] w-[248px] cursor-grab overflow-hidden rounded-[24px] border-2 border-[#AD7559] bg-[#2B170A] shadow-inner active:cursor-grabbing select-none"
         >
           <img
             ref={imgRef}
@@ -168,7 +174,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-3.5 flex items-center gap-3">
           <span className="text-[11px] font-bold text-[#432912]/70">Zoom</span>
           <input
             type="range"
@@ -182,11 +188,18 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
           <span className="w-10 text-right text-[11px] font-bold text-[#85522F]">
             {Math.round(zoom * 100)}%
           </span>
+          <button
+            type="button"
+            onClick={resetFraming}
+            className="rounded-full border border-[#C59C8A]/70 bg-white/70 px-2.5 py-1 text-[10px] font-bold text-[#432912] transition hover:bg-white"
+          >
+            Reset
+          </button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between rounded-2xl border border-[#C59C8A]/50 bg-white/75 px-3.5 py-2.5">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[#C59C8A]/50 bg-white/75 px-3.5 py-2.5">
           <div>
-            <p className="text-xs font-bold text-[#432912]">✦ Upscale &amp; Pertajam HD (512px)</p>
+            <p className="text-xs font-bold text-[#432912]">&#10022; Upscale &amp; Pertajam HD (512px)</p>
             <p className="text-[10px] text-[#432912]/60">
               Mengurangi blur hasil zoom &amp; mempertegas garis motif
             </p>
@@ -195,7 +208,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
             type="button"
             onClick={() => setHdAktif((v) => !v)}
             aria-pressed={hdAktif}
-            className={`relative h-6 w-11 rounded-full transition ${
+            className={`relative h-6 w-11 shrink-0 rounded-full transition ${
               hdAktif ? "bg-[#AD7559]" : "bg-[#432912]/20"
             }`}
           >
@@ -207,7 +220,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
           </button>
         </div>
 
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-4 flex gap-2.5">
           <button
             type="button"
             onClick={onBatal}
@@ -220,7 +233,7 @@ export default function ImageCropperModal({ file, onBatal, onSelesai }) {
             onClick={terapkanPotongan}
             className="flex-1 rounded-full bg-[#AD7559] py-2.5 text-xs font-bold text-white shadow-sm hover:brightness-105"
           >
-            ✦ Potong &amp; Pindai
+            &#10022; Potong &amp; Pindai
           </button>
         </div>
       </div>

@@ -44,7 +44,7 @@ export default function HomePage() {
         </div>
         <Link
           to="/jelajah"
-          className="glass-latte rounded-full px-4 py-2 text-xs font-bold text-[#432912] transition hover:brightness-95"
+          className="border border-[#E8DFD5] bg-white text-[#2B170A] rounded-full px-4 py-2 text-xs font-bold text-[#432912] transition hover:brightness-95"
         >
           Lihat Semua {KATALOG.length} Motif &rarr;
         </Link>
@@ -64,7 +64,7 @@ export default function HomePage() {
             setDragAktif(false);
             terimaFile(e.dataTransfer.files?.[0]);
           }}
-          className={`glass-panel relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 transition-all sm:p-8 ${
+          className={`border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6 transition-all sm:p-8 ${
             dragAktif ? "ring-4 ring-[#AD7559]" : ""
           }`}
         >

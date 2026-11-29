@@ -265,12 +265,12 @@ body {
 }
 /* COCOA_BROWSER_PALETTE */
 :root {
-  --cocoa-light: #D5D2CA;
+  --cocoa-light: #E6DDD3;
   --cocoa-latte: #C59C8A;
   --cocoa-caramel: #AD7559;
   --cocoa-medium: #85522F;
   --cocoa-dark: #432912;
-  --cocoa-canvas: #F3F1ED;
+  --cocoa-canvas: #FAF8F5;
 }
 
 body {
@@ -278,8 +278,8 @@ body {
   color: var(--cocoa-dark) !important;
 }
 
-.bg-krem { background-color: #F3F1ED !important; }
-.bg-kapsul { background-color: #D5D2CA !important; }
+.bg-krem { background-color: #FAF8F5 !important; }
+.bg-kapsul { background-color: #E6DDD3 !important; }
 .bg-sogan-tua { background-color: #432912 !important; }
 .bg-sogan-grad {
   background: linear-gradient(155deg, #85522F 0%, #5E371C 52%, #432912 100%) !important;
@@ -294,7 +294,7 @@ body {
 .border-latte { border-color: #C59C8A !important; }
 /* GLASSMORPHISM_COCOA_V15 */
 body {
-  background-color: #F3F1ED !important;
+  background-color: #FAF8F5 !important;
   background-image:
     radial-gradient(at 15% 10%, rgba(197, 156, 138, 0.34) 0px, transparent 48%),
     radial-gradient(at 88% 22%, rgba(173, 117, 89, 0.22) 0px, transparent 45%),
@@ -330,7 +330,7 @@ body {
 }
 /* GLOBAL_GLASS_CARDS_V20 */
 body {
-  background-color: #F3F1ED !important;
+  background-color: #FAF8F5 !important;
   background-image:
     radial-gradient(at 12% 8%, rgba(197, 156, 138, 0.42) 0px, transparent 46%),
     radial-gradient(at 88% 18%, rgba(173, 117, 89, 0.28) 0px, transparent 44%),
@@ -580,7 +580,7 @@ body {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #F3F1ED, #C59C8A, #F3F1ED, transparent);
+  background: linear-gradient(90deg, transparent, #FAF8F5, #C59C8A, #FAF8F5, transparent);
   box-shadow: 0 0 16px 3px rgba(197, 156, 138, 0.85);
   animation: laserScan 3.4s ease-in-out infinite;
   pointer-events: none;
@@ -752,7 +752,7 @@ textarea:focus {
     rgba(43, 24, 9, 0.96) 100%
   ) !important;
   border-color: rgba(229, 191, 169, 0.25) !important;
-  color: #FAF6F2 !important;
+  color: #FFFFFF !important;
 }
 
 /* === EDITORIAL FINISHING POLISH (CANVAS, SCROLLBAR & SHIMMER) === */
@@ -794,4 +794,19 @@ body {
 .glass-card-motion:hover {
   transform: translateY(-4px);
   box-shadow: 0 22px 44px rgba(67, 41, 18, 0.13);
+}
+
+/* === BatikMatch Clean White & Sogan Palette Tokens === */
+:root {
+  --bm-canvas: #FAF8F5;
+  --bm-sidebar: #FFFFFF;
+  --bm-surface: #FFFFFF;
+  --bm-surface-alt: #F5F0EA;
+  --bm-card-dark: #432912;
+  --bm-card-dark-2: #5C361A;
+  --bm-ink: #2B170A;
+  --bm-ink-muted: #6E5440;
+  --bm-accent: #85522F;
+  --bm-accent-soft: #AD7559;
+  --bm-border: #E8DFD5;
 }
