@@ -13,6 +13,7 @@ import ResultPage from "./pages/ResultPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 export default function App() {
   return (
@@ -25,13 +26,19 @@ export default function App() {
 
             {/* Ruang Kerja Dashboard dengan Collapsible Sidebar */}
             <Route element={<AppLayout />}>
+              {/* Mode tamu hanya bisa mengakses Studio Pindai (dan hasil pemindaiannya) */}
               <Route path="/studio" element={<HomePage />} />
-              <Route path="/jelajah" element={<ExplorePage />} />
-              <Route path="/bandingkan" element={<ComparePage />} />
-              <Route path="/riwayat" element={<HistoryPage />} />
-              <Route path="/favorit" element={<FavoritesPage />} />
-              <Route path="/tentang" element={<AboutPage />} />
               <Route path="/hasil" element={<ResultPage />} />
+
+              {/* Fitur lain wajib masuk / daftar akun terlebih dahulu */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/jelajah" element={<ExplorePage />} />
+                <Route path="/bandingkan" element={<ComparePage />} />
+                <Route path="/riwayat" element={<HistoryPage />} />
+                <Route path="/favorit" element={<FavoritesPage />} />
+                <Route path="/tentang" element={<AboutPage />} />
+              </Route>
+
               <Route path="*" element={<NotFoundPage />} />
             </Route>
 

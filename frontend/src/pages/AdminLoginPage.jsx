@@ -1,36 +1,50 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import BatikMatchLogo, { BatikMatchMascot } from "../components/BatikMatchLogo";
+import { BatikMatchMascot } from "../components/BatikMatchLogo";
 
 export default function AdminLoginPage() {
   const nav = useNavigate();
-  const { login, loginAdmin } = useAuth();
-  const [role, setRole] = useState("admin");
-  const [email, setEmail] = useState("admin");
+  const { state } = useLocation();
+  const { loginUser, registerUser, loginAdmin } = useAuth();
+  const [role, setRole] = useState(state?.reason ? "user" : "admin");
+  const [modeUser, setModeUser] = useState("login"); // "login" | "register"
+  const [nama, setNama] = useState("");
+  const [email, setEmail] = useState(state?.reason ? "" : "admin");
   const [sandi, setSandi] = useState("");
   const [lihatSandi, setLihatSandi] = useState(false);
   const [pesan, setPesan] = useState("");
   const [memproses, setMemproses] = useState(false);
 
+  const tujuanUser = state?.from?.pathname || "/studio";
+
   async function handleMasuk(e) {
     e.preventDefault();
-    if (!email.trim() || !sandi.trim()) {
+    if (role === "user" && modeUser === "register") {
+      if (nama.trim().length < 2 || !email.trim() || sandi.length < 6) {
+        setPesan("Nama (min. 2 huruf), email, dan kata sandi (min. 6 karakter) wajib diisi.");
+        return;
+      }
+    } else if (!email.trim() || !sandi.trim()) {
       setPesan(role === "admin" ? "Username dan kata sandi wajib diisi." : "Email dan kata sandi wajib diisi.");
       return;
     }
-    if (role !== "admin") {
-      login({ email: email.trim() });
-      nav("/");
-      return;
-    }
+
     setPesan("");
     setMemproses(true);
     try {
-      await loginAdmin({ username: email.trim(), password: sandi });
-      nav("/admin");
+      if (role === "admin") {
+        await loginAdmin({ username: email.trim(), password: sandi });
+        nav("/admin");
+      } else if (modeUser === "register") {
+        await registerUser({ nama: nama.trim(), email: email.trim(), password: sandi });
+        nav(tujuanUser, { replace: true });
+      } else {
+        await loginUser({ email: email.trim(), password: sandi });
+        nav(tujuanUser, { replace: true });
+      }
     } catch (err) {
-      setPesan(err.message || "Gagal masuk. Coba lagi.");
+      setPesan(err.message || "Gagal memproses akun. Coba lagi.");
     } finally {
       setMemproses(false);
     }
@@ -129,12 +143,20 @@ export default function AdminLoginPage() {
             </div>
 
             <h1 className="mt-5 font-serif text-2xl font-extrabold text-[#2D1A0B]">
-              Selamat Datang Kembali
+              {role === "user" && modeUser === "register" ? "Buat Akun Kolektor" : "Selamat Datang Kembali"}
             </h1>
             <p className="mt-1 text-xs text-[#7D6450]">
-              Silakan masuk sesuai peran akun Anda untuk melanjutkan
+              {role === "user" && modeUser === "register"
+                ? "Daftar akun untuk membuka katalog, perbandingan, favorit, dan riwayat"
+                : "Silakan masuk sesuai peran akun Anda untuk melanjutkan"}
             </p>
           </div>
+
+          {state?.reason && (
+            <div className="mt-4 rounded-2xl border border-amber-300/80 bg-amber-50/90 px-3.5 py-2.5 text-[11px] font-semibold text-[#5A341B]">
+              {state.reason}
+            </div>
+          )}
 
           {/* Pemilih Peran (Admin / Kurator vs Kolektor) */}
           <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5D7CA] bg-[#EFE6DC] p-1">
@@ -147,7 +169,7 @@ export default function AdminLoginPage() {
                 type="button"
                 onClick={() => {
                   setRole(r.id);
-                  setEmail(r.id === "admin" ? "admin" : "kolektor@batikmatch.id");
+                  setEmail(r.id === "admin" ? "admin" : "");
                   setSandi("");
                   setPesan("");
                 }}
@@ -162,7 +184,53 @@ export default function AdminLoginPage() {
             ))}
           </div>
 
-          <form onSubmit={handleMasuk} className="mt-5 space-y-3.5">
+          {role === "user" && (
+            <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-[#F3EAE0] p-1 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => {
+                  setModeUser("login");
+                  setPesan("");
+                }}
+                className={`rounded-lg py-1.5 transition ${
+                  modeUser === "login" ? "bg-white text-[#432912] shadow-2xs" : "text-[#7D6450]"
+                }`}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModeUser("register");
+                  setPesan("");
+                }}
+                className={`rounded-lg py-1.5 transition ${
+                  modeUser === "register" ? "bg-white text-[#432912] shadow-2xs" : "text-[#7D6450]"
+                }`}
+              >
+                Daftar Akun
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={handleMasuk} className="mt-4 space-y-3.5">
+            {role === "user" && modeUser === "register" && (
+              <div>
+                <label htmlFor="nama-kolektor" className="mb-1 block text-[11px] font-bold text-[#432912]">
+                  Nama Lengkap
+                </label>
+                <input
+                  id="nama-kolektor"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Contoh: Sari Wijaya"
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  className="w-full rounded-xl border border-[#DFD1C3] bg-white px-4 py-3 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
+                />
+              </div>
+            )}
+
             <div>
               <label htmlFor="akun" className="mb-1 block text-[11px] font-bold text-[#432912]">
                 {role === "admin" ? "Username Admin" : "Email Kolektor"}
@@ -170,7 +238,7 @@ export default function AdminLoginPage() {
               <input
                 id="akun"
                 type={role === "admin" ? "text" : "email"}
-                autoComplete="username"
+                autoComplete={role === "admin" ? "username" : "email"}
                 placeholder={role === "admin" ? "Masukkan username admin" : "nama@email.com"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -186,8 +254,8 @@ export default function AdminLoginPage() {
                 <input
                   id="sandi"
                   type={lihatSandi ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Masukkan kata sandi"
+                  autoComplete={role === "user" && modeUser === "register" ? "new-password" : "current-password"}
+                  placeholder={role === "user" && modeUser === "register" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
                   value={sandi}
                   onChange={(e) => setSandi(e.target.value)}
                   className="w-full rounded-xl border border-[#DFD1C3] bg-white px-4 py-3 pr-10 text-xs font-semibold text-[#2D1A0B] placeholder:text-[#A38E7C] focus:border-[#AD7559] focus:outline-none"
@@ -213,10 +281,19 @@ export default function AdminLoginPage() {
                 </button>
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#8C705A]">
-                <span>{role === "admin" ? "Konfigurasi via backend/.env" : "Tersimpan lokal di browser"}</span>
-                <Link to="/tentang" className="font-semibold text-[#AD7559] hover:underline">
-                  Bantuan Akses
-                </Link>
+                <span>{role === "admin" ? "Konfigurasi via backend/.env" : "Akun tersimpan di server"}</span>
+                {role === "user" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModeUser((m) => (m === "login" ? "register" : "login"));
+                      setPesan("");
+                    }}
+                    className="font-semibold text-[#AD7559] hover:underline"
+                  >
+                    {modeUser === "login" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -231,31 +308,29 @@ export default function AdminLoginPage() {
               disabled={memproses}
               className="w-full rounded-xl bg-[#AD7559] py-3 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(173,117,89,0.32)] transition hover:brightness-105 disabled:cursor-wait disabled:opacity-70"
             >
-              {memproses ? "Memeriksa Kredensial..." : role === "admin" ? "Masuk ke Panel Admin" : "Masuk sebagai Kolektor"}
+              {memproses
+                ? "Memproses..."
+                : role === "admin"
+                  ? "Masuk ke Panel Admin"
+                  : modeUser === "register"
+                    ? "Daftar & Masuk sebagai Kolektor"
+                    : "Masuk sebagai Kolektor"}
             </button>
           </form>
 
-          {/* Pemisah & Opsi Akses Cepat Tanpa Login (Persis Bagian Bawah Referensi) */}
+          {/* Pemisah & Opsi Akses Tamu (Hanya Studio Pindai) */}
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-[#E5D7CA]" />
             <span className="text-[11px] font-medium text-[#8C705A]">atau lanjutkan sebagai tamu</span>
             <div className="h-px flex-1 bg-[#E5D7CA]" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <Link
-              to="/studio"
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#DFD1C3] bg-white py-2.5 text-xs font-bold text-[#2D1A0B] transition hover:border-[#AD7559] hover:text-[#AD7559]"
-            >
-              <span>Studio Pindai</span>
-            </Link>
-            <Link
-              to="/jelajah"
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#DFD1C3] bg-white py-2.5 text-xs font-bold text-[#2D1A0B] transition hover:border-[#AD7559] hover:text-[#AD7559]"
-            >
-              <span>15 Katalog Motif</span>
-            </Link>
-          </div>
+          <Link
+            to="/studio"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD1C3] bg-white py-2.5 text-xs font-bold text-[#2D1A0B] transition hover:border-[#AD7559] hover:text-[#AD7559]"
+          >
+            <span>Buka Studio Pindai (Mode Tamu)</span>
+          </Link>
         </div>
       </div>
     </div>

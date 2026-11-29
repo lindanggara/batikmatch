@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import BatikMatchLogo from "../components/BatikMatchLogo";
 import {
+  ambilAktivitas,
+  ambilDaftarPengguna,
   ambilKoleksi,
   ambilStatistik,
   ambilUmpanBalik,
@@ -15,6 +17,27 @@ import {
   tambahMotif,
   tandaiUmpanBalikSelesai,
 } from "../api/admin";
+
+const LABEL_AKSI = {
+  register: { teks: "Daftar", kelas: "bg-emerald-700/15 text-emerald-900" },
+  login: { teks: "Login", kelas: "bg-sky-700/15 text-sky-900" },
+  scan: { teks: "Pindai", kelas: "bg-[#AD7559]/20 text-[#5A341B]" },
+  feedback: { teks: "Feedback", kelas: "bg-purple-700/15 text-purple-900" },
+  admin_login: { teks: "Admin", kelas: "bg-[#432912]/15 text-[#432912]" },
+};
+
+function formatWaktu(iso) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function AdminDashboardPage() {
   const nav = useNavigate();
@@ -27,6 +50,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState({
     total_queries: 0,
     total_motifs: KATALOG.length,
+    total_users: 0,
     feedback_positif: 0,
     feedback_negatif: 0,
     pencarian_tidak_dikenal: 0,
@@ -39,54 +63,53 @@ export default function AdminDashboardPage() {
   const [uploadingId, setUploadingId] = useState(null);
 
   const [feedbackList, setFeedbackList] = useState([]);
+  const [usersList, setUsersList] = useState([]);
+  const [activityList, setActivityList] = useState([]);
+
+  async function muatSemua() {
+    setMemuat(true);
+    try {
+      const [st, kol, fb, us, act] = await Promise.all([
+        ambilStatistik(),
+        ambilKoleksi(),
+        ambilUmpanBalik(),
+        ambilDaftarPengguna(),
+        ambilAktivitas(),
+      ]);
+      setModeApi(true);
+      setStats(st);
+      setDaftarMotif(kol);
+      setFeedbackList(fb);
+      setUsersList(us);
+      setActivityList(act);
+    } catch (err) {
+      if (err instanceof SesiHabis) {
+        logout();
+        tampilkanToast(err.message, "error");
+        nav("/admin/login");
+        return;
+      }
+      if (err instanceof BackendMati) {
+        setModeApi(false);
+        const lokalFb = JSON.parse(localStorage.getItem("batikmatch_feedback_v1") || "[]");
+        setFeedbackList(
+          lokalFb.map((x) => ({
+            query_id: String(x.id),
+            motif_nama: x.motif,
+            cocok: x.status === "Akurat",
+            created_at: x.waktu,
+            skor: 0.92,
+          }))
+        );
+      }
+    } finally {
+      setMemuat(false);
+    }
+  }
 
   useEffect(() => {
     if (!isAdmin) return;
-    let batal = false;
-
-    async function muatSemua() {
-      setMemuat(true);
-      try {
-        const [st, kol, fb] = await Promise.all([
-          ambilStatistik(),
-          ambilKoleksi(),
-          ambilUmpanBalik(),
-        ]);
-        if (batal) return;
-        setModeApi(true);
-        setStats(st);
-        setDaftarMotif(kol);
-        setFeedbackList(fb);
-      } catch (err) {
-        if (batal) return;
-        if (err instanceof SesiHabis) {
-          logout();
-          tampilkanToast(err.message, "error");
-          nav("/admin/login");
-          return;
-        }
-        if (err instanceof BackendMati) {
-          setModeApi(false);
-          const lokalFb = JSON.parse(localStorage.getItem("batikmatch_feedback_v1") || "[]");
-          setFeedbackList(
-            lokalFb.map((x) => ({
-              query_id: String(x.id),
-              motif_nama: x.motif,
-              cocok: x.status === "Akurat",
-              created_at: x.waktu,
-              skor: 0.92,
-            }))
-          );
-        }
-      } finally {
-        if (!batal) setMemuat(false);
-      }
-    }
-
     muatSemua();
-    return () => {
-      batal = true;
-    };
   }, [isAdmin]);
 
   if (!isAdmin) {
@@ -247,44 +270,67 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Kartu Ringkasan Statistik */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="glass-latte rounded-2xl p-5">
-            <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Total Kelas</span>
-            <p className="mt-1 text-2xl font-extrabold text-[#432912]">{daftarMotif.length}</p>
-          </div>
-          <div className="glass-latte rounded-2xl p-5">
-            <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Total Pindai</span>
-            <p className="mt-1 text-2xl font-extrabold text-[#432912]">{stats.total_queries}</p>
-          </div>
-          <div className="glass-latte rounded-2xl p-5">
-            <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Feedback Akurat</span>
-            <p className="mt-1 text-2xl font-extrabold text-emerald-800">{stats.feedback_positif}</p>
-          </div>
-          <div className="glass-latte rounded-2xl p-5">
-            <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">Tidak Dikenal</span>
-            <p className="mt-1 text-2xl font-extrabold text-amber-800">{stats.pencarian_tidak_dikenal}</p>
-          </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          {[
+            { label: "Total Kelas", nilai: daftarMotif.length, warna: "text-[#432912]", target: "dataset" },
+            { label: "Kolektor", nilai: usersList.length, warna: "text-[#432912]", target: "aktivitas" },
+            { label: "Total Pindai", nilai: stats.total_queries, warna: "text-[#432912]", target: "aktivitas" },
+            { label: "Feedback Akurat", nilai: stats.feedback_positif, warna: "text-emerald-800", target: "feedback" },
+            { label: "Tidak Dikenal", nilai: stats.pencarian_tidak_dikenal, warna: "text-amber-800", target: "aktivitas" },
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => setTab(item.target)}
+              className={`glass-latte rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
+                tab === item.target ? "ring-2 ring-[#AD7559]/60" : ""
+              }`}
+            >
+              <span className="text-[10px] font-bold tracking-wider text-[#85522F] uppercase">{item.label}</span>
+              <p className={`mt-1 text-2xl font-extrabold ${item.warna}`}>{item.nilai}</p>
+            </button>
+          ))}
         </div>
 
         {/* Switcher Tab Admin */}
-        <div className="inline-flex rounded-full bg-[#D5D2CA]/60 p-1">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex flex-wrap rounded-full bg-[#D5D2CA]/60 p-1">
+            <button
+              type="button"
+              onClick={() => setTab("dataset")}
+              className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                tab === "dataset" ? "bg-[#AD7559] text-white shadow-xs" : "text-[#432912]/70"
+              }`}
+            >
+              Kelola Kelas &amp; Galeri ({daftarMotif.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("feedback")}
+              className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                tab === "feedback" ? "bg-[#AD7559] text-white shadow-xs" : "text-[#432912]/70"
+              }`}
+            >
+              Moderasi Feedback ({feedbackList.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("aktivitas")}
+              className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                tab === "aktivitas" ? "bg-[#AD7559] text-white shadow-xs" : "text-[#432912]/70"
+              }`}
+            >
+              Pengguna &amp; Aktivitas ({usersList.length})
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => setTab("dataset")}
-            className={`rounded-full px-5 py-2 text-xs font-bold transition ${
-              tab === "dataset" ? "bg-[#AD7559] text-white shadow-xs" : "text-[#432912]/70"
-            }`}
+            onClick={muatSemua}
+            disabled={memuat}
+            className="rounded-full border border-[#C59C8A]/60 bg-white/85 px-4 py-2 text-xs font-bold text-[#432912] transition hover:bg-white disabled:opacity-60"
           >
-            Kelola Kelas &amp; Galeri ({daftarMotif.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("feedback")}
-            className={`rounded-full px-5 py-2 text-xs font-bold transition ${
-              tab === "feedback" ? "bg-[#AD7559] text-white shadow-xs" : "text-[#432912]/70"
-            }`}
-          >
-            Moderasi Feedback ({feedbackList.length})
+            Segarkan Data
           </button>
         </div>
 
@@ -375,7 +421,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           </>
-        ) : (
+        ) : tab === "feedback" ? (
           <div className="glass-panel rounded-[28px] p-6">
             <h2 className="text-base font-bold">Log Evaluasi Akurasi dari Pengguna</h2>
             <div className="mt-4 divide-y divide-[#432912]/10">
@@ -399,10 +445,10 @@ export default function AdminDashboardPage() {
                       <div>
                         <p className="text-xs font-bold text-[#432912]">
                           {f.motif_nama || f.motif_id || "Hasil Pencarian"}{" "}
-                          {typeof f.skor === "number" && `(${Math.round(f.skor * 100)}%)`}
+                          {typeof f.skor === "number" && `(${f.skor.toFixed(2)})`}
                         </p>
                         <p className="text-[10px] text-[#432912]/55">
-                          ID: {f.query_id?.slice(0, 8)} &bull; {f.created_at || "Baru saja"}
+                          ID: {f.query_id?.slice(0, 8)} &bull; {formatWaktu(f.created_at)}
                         </p>
                       </div>
                     </div>
@@ -416,6 +462,102 @@ export default function AdminDashboardPage() {
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Daftar Akun Kolektor */}
+            <div className="glass-panel rounded-[28px] p-6">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold">Daftar Akun Kolektor</h2>
+                  <p className="text-xs text-[#432912]/60">
+                    Pengguna yang sudah mendaftar di BatikMatch
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#AD7559]/15 px-3 py-1 text-xs font-bold text-[#85522F]">
+                  {usersList.length} Akun
+                </span>
+              </div>
+
+              <div className="mt-4 divide-y divide-[#432912]/10">
+                {!modeApi ? (
+                  <p className="py-6 text-center text-xs text-[#432912]/60">
+                    Nyalakan backend untuk melihat daftar akun kolektor.
+                  </p>
+                ) : usersList.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-[#432912]/60">
+                    Belum ada kolektor yang mendaftar.
+                  </p>
+                ) : (
+                  usersList.map((u) => (
+                    <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                      <div>
+                        <p className="text-sm font-bold text-[#432912]">{u.nama}</p>
+                        <p className="text-xs text-[#432912]/70">{u.email}</p>
+                      </div>
+                      <div className="text-right text-[11px] text-[#432912]/70">
+                        <p className="font-semibold text-[#432912]">
+                          Login terakhir: {formatWaktu(u.last_login_at)}
+                        </p>
+                        <p>
+                          Daftar: {formatWaktu(u.created_at)} &bull; {u.total_aktivitas} aktivitas
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Log Aktivitas Pengguna */}
+            <div className="glass-panel rounded-[28px] p-6">
+              <div>
+                <h2 className="text-base font-bold">Log Aktivitas Terbaru</h2>
+                <p className="text-xs text-[#432912]/60">
+                  Catatan pendaftaran, login, pemindaian motif, dan umpan balik
+                </p>
+              </div>
+
+              <div className="mt-4 divide-y divide-[#432912]/10">
+                {!modeApi ? (
+                  <p className="py-6 text-center text-xs text-[#432912]/60">
+                    Nyalakan backend untuk melihat log aktivitas.
+                  </p>
+                ) : activityList.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-[#432912]/60">
+                    Belum ada aktivitas tercatat.
+                  </p>
+                ) : (
+                  activityList.map((a) => {
+                    const badge = LABEL_AKSI[a.aksi] || {
+                      teks: a.aksi,
+                      kelas: "bg-[#432912]/10 text-[#432912]",
+                    };
+                    return (
+                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                        <div className="flex items-center gap-3">
+                          <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${badge.kelas}`}>
+                            {badge.teks}
+                          </span>
+                          <div>
+                            <p className="text-xs font-bold text-[#432912]">
+                              {a.user_nama || "Tamu"}{" "}
+                              {a.user_email && (
+                                <span className="font-normal text-[#432912]/65">({a.user_email})</span>
+                              )}
+                            </p>
+                            <p className="text-[11px] text-[#432912]/70">{a.detail}</p>
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-medium text-[#432912]/55">
+                          {formatWaktu(a.created_at)}
+                        </span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
         )}

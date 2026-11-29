@@ -63,7 +63,9 @@ export function tambahFotoMotif(id, file) {
   return panggil(`/admin/motifs/${encodeURIComponent(id)}/images`, { method: "POST", form });
 }
 
-// --- umpan balik --------------------------------------------------------------
+// --- umpan balik & aktivitas pengguna -----------------------------------------
 export const ambilUmpanBalik = () => panggil("/admin/feedback");
 export const tandaiUmpanBalikSelesai = (queryId) =>
   panggil(`/admin/feedback/${encodeURIComponent(queryId)}/selesai`, { method: "POST" });
+export const ambilDaftarPengguna = () => panggil("/admin/users");
+export const ambilAktivitas = (limit = 100) => panggil(`/admin/activity?limit=${limit}`);

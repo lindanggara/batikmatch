@@ -71,12 +71,49 @@ class LoginOut(BaseModel):
     username: str
 
 
+class RegisterIn(BaseModel):
+    nama: str = Field(min_length=2, max_length=60)
+    email: str = Field(min_length=5, max_length=120)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class UserLoginIn(BaseModel):
+    email: str = Field(min_length=5, max_length=120)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserAuthOut(BaseModel):
+    token: str
+    email: str
+    nama: str
+    role: str = "user"
+
+
 class AdminStats(BaseModel):
     total_queries: int
     total_motifs: int
+    total_users: int = 0
     feedback_positif: int
     feedback_negatif: int
     pencarian_tidak_dikenal: int
+
+
+class UserSummary(BaseModel):
+    id: int
+    email: str
+    nama: str
+    created_at: str
+    last_login_at: str | None = None
+    total_aktivitas: int = 0
+
+
+class ActivityItem(BaseModel):
+    id: int
+    created_at: str
+    user_email: str | None = None
+    user_nama: str | None = None
+    aksi: str
+    detail: str = ""
 
 
 class FeedbackItem(BaseModel):

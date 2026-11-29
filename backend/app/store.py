@@ -43,6 +43,22 @@ CREATE TABLE IF NOT EXISTS uploads (
     path       TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    email         TEXT UNIQUE NOT NULL,
+    nama          TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at    TEXT NOT NULL,
+    last_login_at TEXT
+);
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    user_email TEXT,
+    user_nama  TEXT,
+    aksi       TEXT NOT NULL,
+    detail     TEXT NOT NULL DEFAULT ''
+);
 """
 
 
@@ -58,10 +74,13 @@ class Store:
         self._lock = threading.Lock()
         with self._tx() as c:
             c.executescript(SCHEMA)
-            # Migrasi untuk database lama yang dibuat sebelum kolom `selesai` ada
+            # Migrasi untuk database lama yang dibuat sebelum kolom `selesai` / `last_login_at` ada
             cols = {r[1] for r in c.execute("PRAGMA table_info(feedback)")}
             if "selesai" not in cols:
                 c.execute("ALTER TABLE feedback ADD COLUMN selesai INTEGER NOT NULL DEFAULT 0")
+            ucols = {r[1] for r in c.execute("PRAGMA table_info(users)")}
+            if "last_login_at" not in ucols:
+                c.execute("ALTER TABLE users ADD COLUMN last_login_at TEXT")
 
     @contextmanager
     def _tx(self):
@@ -122,8 +141,10 @@ class Store:
             pos = c.execute("SELECT COUNT(*) FROM feedback WHERE cocok = 1").fetchone()[0]
             neg = c.execute("SELECT COUNT(*) FROM feedback WHERE cocok = 0").fetchone()[0]
             tidak_dikenal = c.execute("SELECT COUNT(*) FROM queries WHERE yakin = 0").fetchone()[0]
+            total_users = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         return {
             "total_queries": total,
+            "total_users": total_users,
             "feedback_positif": pos,
             "feedback_negatif": neg,
             "pencarian_tidak_dikenal": tidak_dikenal,
@@ -160,3 +181,63 @@ class Store:
     def list_uploads(self) -> list[tuple[str, str]]:
         with self._tx() as c:
             return [(r[0], r[1]) for r in c.execute("SELECT motif_id, path FROM uploads ORDER BY id")]
+
+    # --- akun kolektor & log aktivitas --------------------------------------
+    def get_user_by_email(self, email: str) -> dict | None:
+        with self._tx() as c:
+            row = c.execute(
+                "SELECT id, email, nama, password_hash, created_at, last_login_at FROM users WHERE email = ?",
+                (email.strip().lower(),),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def create_user(self, email: str, nama: str, password_hash: str) -> dict:
+        clean_email = email.strip().lower()
+        clean_nama = nama.strip()
+        now = _now()
+        with self._tx() as c:
+            c.execute(
+                "INSERT INTO users (email, nama, password_hash, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)",
+                (clean_email, clean_nama, password_hash, now, now),
+            )
+        return {"email": clean_email, "nama": clean_nama}
+
+    def touch_user_login(self, email: str) -> None:
+        with self._tx() as c:
+            c.execute("UPDATE users SET last_login_at = ? WHERE email = ?", (_now(), email.strip().lower()))
+
+    def list_users(self) -> list[dict]:
+        with self._tx() as c:
+            rows = c.execute(
+                """
+                SELECT u.id, u.email, u.nama, u.created_at, u.last_login_at,
+                       COUNT(a.id) AS total_aktivitas
+                FROM users u
+                LEFT JOIN activity_logs a ON a.user_email = u.email
+                GROUP BY u.id
+                ORDER BY COALESCE(u.last_login_at, u.created_at) DESC, u.id DESC
+                """
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def log_activity(
+        self,
+        aksi: str,
+        detail: str = "",
+        user_email: str | None = None,
+        user_nama: str | None = None,
+    ) -> None:
+        with self._tx() as c:
+            c.execute(
+                "INSERT INTO activity_logs (created_at, user_email, user_nama, aksi, detail) VALUES (?, ?, ?, ?, ?)",
+                (_now(), user_email.strip().lower() if user_email else None, user_nama, aksi, detail),
+            )
+
+    def list_activity(self, limit: int = 100) -> list[dict]:
+        with self._tx() as c:
+            rows = c.execute(
+                "SELECT id, created_at, user_email, user_nama, aksi, detail "
+                "FROM activity_logs ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [dict(r) for r in rows]

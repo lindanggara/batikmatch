@@ -10,16 +10,27 @@ from ..catalog import Catalog, slugify
 from ..config import settings
 from ..deps import get_catalog, get_engine, get_store, motif_out, read_image
 from ..engine import SearchEngine
-from ..models.schemas import AdminStats, FeedbackItem, LoginIn, LoginOut, Motif, MotifCreate, OkResponse
+from ..models.schemas import (
+    ActivityItem,
+    AdminStats,
+    FeedbackItem,
+    LoginIn,
+    LoginOut,
+    Motif,
+    MotifCreate,
+    OkResponse,
+    UserSummary,
+)
 from ..store import Store
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
 
 @router.post("/login", response_model=LoginOut, summary="Login admin, dapatkan token Bearer")
-def login(body: LoginIn):
+def login(body: LoginIn, store: Store = Depends(get_store)):
     if not check_credentials(body.username, body.password):
         raise HTTPException(401, "Username atau password salah.")
+    store.log_activity("admin_login", "Masuk ke Panel Kurator Admin", user_email=body.username, user_nama="Kurator Wastra")
     return LoginOut(token=create_token(body.username), username=body.username)
 
 
@@ -117,3 +128,15 @@ def mark_feedback_done(query_id: str, store: Store = Depends(get_store)):
     if not store.mark_feedback_done(query_id):
         raise HTTPException(404, "Umpan balik tidak ditemukan.")
     return OkResponse()
+
+
+@router.get("/users", response_model=list[UserSummary], dependencies=[Depends(require_admin)],
+            summary="Daftar akun kolektor terdaftar")
+def list_users(store: Store = Depends(get_store)):
+    return store.list_users()
+
+
+@router.get("/activity", response_model=list[ActivityItem], dependencies=[Depends(require_admin)],
+            summary="Log aktivitas pendaftaran, login, pindai, dan feedback (terbaru dulu)")
+def list_activity(limit: int = Query(100, ge=1, le=500), store: Store = Depends(get_store)):
+    return store.list_activity(limit)

@@ -15,16 +15,17 @@ const IKON = {
   heart: "M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z",
   info: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8v.01",
   user: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z",
+  lock: "M7 11V7a5 5 0 0110 0v4M5 11h14v10H5z",
   more: "M4 6h16M4 12h16M4 18h16",
 };
 
 const MENU = [
-  { to: "/studio", label: "Studio Pindai", d: IKON.scan },
-  { to: "/jelajah", label: "Katalog Motif", d: IKON.grid },
-  { to: "/bandingkan", label: "Bandingkan Motif", d: IKON.compare },
-  { to: "/riwayat", label: "Riwayat Pindai", d: IKON.history },
-  { to: "/favorit", label: "Koleksi Favorit", d: IKON.heart },
-  { to: "/tentang", label: "Tentang Sistem", d: IKON.info },
+  { to: "/studio", label: "Studio Pindai", d: IKON.scan, publik: true },
+  { to: "/jelajah", label: "Katalog Motif", d: IKON.grid, publik: false },
+  { to: "/bandingkan", label: "Bandingkan Motif", d: IKON.compare, publik: false },
+  { to: "/riwayat", label: "Riwayat Pindai", d: IKON.history, publik: false },
+  { to: "/favorit", label: "Koleksi Favorit", d: IKON.heart, publik: false },
+  { to: "/tentang", label: "Tentang Sistem", d: IKON.info, publik: false },
 ];
 
 const JUDUL_RUTE = {
@@ -131,26 +132,46 @@ export default function AppLayout({ children }) {
                 Navigasi
               </p>
             )}
-            {MENU.map((m) => (
-              <NavLink
-                key={m.to}
-                to={m.to}
-                end={m.end}
-                title={sidebarTutup ? m.label : undefined}
-                className={({ isActive }) =>
-                  `flex items-center rounded-2xl py-2.5 text-xs font-bold transition-all ${
-                    sidebarTutup ? "justify-center px-0" : "gap-3 px-4"
-                  } ${
-                    isActive
-                      ? "bg-[#AD7559] text-white shadow-[0_8px_20px_rgba(173,117,89,0.28)]"
-                      : "text-[#432912]/70 hover:bg-white/65 hover:text-[#432912]"
-                  }`
-                }
-              >
-                <Ikon d={m.d} />
-                {!sidebarTutup && <span className="truncate">{m.label}</span>}
-              </NavLink>
-            ))}
+            {MENU.map((m) => {
+              const terkunci = !user && !m.publik;
+              return (
+                <NavLink
+                  key={m.to}
+                  to={m.to}
+                  end={m.end}
+                  title={
+                    sidebarTutup
+                      ? terkunci
+                        ? `${m.label} (Masuk untuk membuka)`
+                        : m.label
+                      : terkunci
+                        ? "Masuk atau daftar akun untuk membuka"
+                        : undefined
+                  }
+                  className={({ isActive }) =>
+                    `flex items-center rounded-2xl py-2.5 text-xs font-bold transition-all ${
+                      sidebarTutup ? "justify-center px-0" : "justify-between px-4"
+                    } ${
+                      isActive
+                        ? "bg-[#AD7559] text-white shadow-[0_8px_20px_rgba(173,117,89,0.28)]"
+                        : terkunci
+                          ? "text-[#432912]/45 hover:bg-white/45 hover:text-[#432912]/75"
+                          : "text-[#432912]/70 hover:bg-white/65 hover:text-[#432912]"
+                    }`
+                  }
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Ikon d={m.d} />
+                    {!sidebarTutup && <span className="truncate">{m.label}</span>}
+                  </span>
+                  {!sidebarTutup && terkunci && (
+                    <span className="ml-2 shrink-0 text-[#85522F]/70" aria-label="Terkunci">
+                      <Ikon d={IKON.lock} size={13} />
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
           </nav>
         </div>
 
@@ -344,23 +365,31 @@ export default function AppLayout({ children }) {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {MENU.map((m) => (
-                <NavLink
-                  key={m.to}
-                  to={m.to}
-                  end={m.end}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2.5 rounded-2xl px-3.5 py-3 text-xs font-bold ${
-                      isActive
-                        ? "bg-[#AD7559] text-white"
-                        : "bg-white/80 text-[#432912]"
-                    }`
-                  }
-                >
-                  <Ikon d={m.d} size={16} />
-                  <span>{m.label}</span>
-                </NavLink>
-              ))}
+              {MENU.map((m) => {
+                const terkunci = !user && !m.publik;
+                return (
+                  <NavLink
+                    key={m.to}
+                    to={m.to}
+                    end={m.end}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between gap-2 rounded-2xl px-3.5 py-3 text-xs font-bold ${
+                        isActive
+                          ? "bg-[#AD7559] text-white"
+                          : terkunci
+                            ? "bg-white/50 text-[#432912]/50"
+                            : "bg-white/80 text-[#432912]"
+                      }`
+                    }
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Ikon d={m.d} size={16} />
+                      <span className="truncate">{m.label}</span>
+                    </span>
+                    {terkunci && <Ikon d={IKON.lock} size={13} />}
+                  </NavLink>
+                );
+              })}
             </div>
 
             <div className="mt-4 border-t border-[#432912]/10 pt-4">

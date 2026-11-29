@@ -431,3 +431,52 @@ def test_calibration_helpers():
     assert pilih_threshold(x, y)["balanced_accuracy"] < 0.6
     with pytest.raises(ValueError):
         pilih_threshold(np.array([]), y)
+
+
+# --- akun kolektor (register & login) -------------------------------------------------
+def test_collector_register_login_and_isolation(client):
+    # belum punya akun -> login ditolak
+    r = client.post("/auth/login", json={"email": "budi@example.com", "password": "rahasia123"})
+    assert r.status_code == 401
+
+    # format email tidak valid -> 422
+    assert client.post("/auth/register", json={"nama": "Budi", "email": "bukan-email", "password": "rahasia123"}).status_code == 422
+
+    # daftar berhasil
+    reg = client.post("/auth/register", json={"nama": "Budi Santoso", "email": " Budi@Example.com ", "password": "rahasia123"})
+    assert reg.status_code == 201
+    data = reg.json()
+    assert data["email"] == "budi@example.com" and data["nama"] == "Budi Santoso" and data["role"] == "user" and data["token"]
+
+    # daftar ulang email sama -> 409
+    dup = client.post("/auth/register", json={"nama": "Budi Lain", "email": "budi@example.com", "password": "rahasia123"})
+    assert dup.status_code == 409
+
+    # login password salah -> 401
+    assert client.post("/auth/login", json={"email": "budi@example.com", "password": "salah"}).status_code == 401
+
+    # login benar -> 200
+    ok = client.post("/auth/login", json={"email": "budi@example.com", "password": "rahasia123"})
+    assert ok.status_code == 200 and ok.json()["nama"] == "Budi Santoso"
+
+    # token kolektor tidak boleh mengakses endpoint admin
+    user_headers = {"Authorization": f"Bearer {ok.json()['token']}"}
+    assert client.get("/admin/stats", headers=user_headers).status_code == 401
+    assert client.get("/admin/users", headers=user_headers).status_code == 401
+    assert client.get("/admin/activity", headers=user_headers).status_code == 401
+
+    # kolektor pindai -> tercatat di aktivitas dengan namanya
+    scan = client.post("/predict", files=upload(CLASSES["Batik Kawung"]), headers=user_headers)
+    assert scan.status_code == 200
+
+    # admin melihat daftar pengguna & log aktivitas
+    admin_headers = login(client)
+    users = client.get("/admin/users", headers=admin_headers).json()
+    assert len(users) == 1
+    assert users[0]["email"] == "budi@example.com" and users[0]["nama"] == "Budi Santoso"
+    assert users[0]["total_aktivitas"] >= 3  # register, login, scan
+
+    logs = client.get("/admin/activity", headers=admin_headers).json()
+    aksi = [x["aksi"] for x in logs]
+    assert "register" in aksi and "login" in aksi and "scan" in aksi and "admin_login" in aksi
+    assert client.get("/admin/stats", headers=admin_headers).json()["total_users"] == 1

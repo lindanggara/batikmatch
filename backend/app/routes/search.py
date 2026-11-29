@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
+from ..auth import optional_claims
 from ..catalog import Catalog
 from ..config import settings
 from ..deps import get_catalog, get_engine, get_store, motif_out, read_image
@@ -13,6 +14,16 @@ from ..models.schemas import FeedbackIn, OkResponse, PredictResponse, SearchResp
 from ..store import Store
 
 router = APIRouter(tags=["Pencarian"])
+
+
+def _actor(claims: tuple[str, str] | None, store: Store) -> tuple[str | None, str]:
+    if not claims:
+        return None, "Tamu"
+    sub, role = claims
+    if role == "admin":
+        return sub, "Kurator Wastra (Admin)"
+    u = store.get_user_by_email(sub)
+    return sub, (u["nama"] if u else sub)
 
 
 def _label(skor: float, jenis: str) -> str | None:
@@ -27,7 +38,9 @@ def _label(skor: float, jenis: str) -> str | None:
     return "Sedikit mirip"
 
 
-async def _run_search(file, top_k, daerah, model, engine: SearchEngine, store: Store, catalog: Catalog) -> dict:
+async def _run_search(
+    file, top_k, daerah, model, engine: SearchEngine, store: Store, catalog: Catalog, claims: tuple[str, str] | None
+) -> dict:
     image, _ = await read_image(file)
     idx = engine.get(model or None)
     if idx is None:
@@ -44,15 +57,24 @@ async def _run_search(file, top_k, daerah, model, engine: SearchEngine, store: S
     ranked = idx.rank_motifs(vec, allowed)
 
     query_id = uuid.uuid4().hex
+    user_email, user_nama = _actor(claims, store)
     base = {"query_id": query_id, "model": idx.key, "threshold": idx.threshold}
     if not ranked:
         store.add_query(query_id, idx.key, None, None, False)
+        store.log_activity("scan", "Memindai foto (galeri kosong)", user_email=user_email, user_nama=user_nama)
         return {**base, "tebakan": None, "skor": None, "yakin": False, "mirip": []}
 
     top_id, top_skor = ranked[0]
     # threshold None = belum dikalibrasi: jangan menyatakan yakin maupun tidak
     yakin = None if idx.threshold is None else top_skor >= idx.threshold
     store.add_query(query_id, idx.key, top_id, top_skor, yakin is not False)
+    motif_nama = motifs[top_id]["nama"]
+    store.log_activity(
+        "scan",
+        f"Memindai motif -> {motif_nama} (skor {top_skor:.2f})",
+        user_email=user_email,
+        user_nama=user_nama,
+    )
     return {
         **base,
         "tebakan": motif_out(motifs[top_id], engine),
@@ -74,8 +96,9 @@ async def search(
     engine: SearchEngine = Depends(get_engine),
     store: Store = Depends(get_store),
     catalog: Catalog = Depends(get_catalog),
+    claims: tuple[str, str] | None = Depends(optional_claims),
 ):
-    return await _run_search(file, top_k, daerah, model, engine, store, catalog)
+    return await _run_search(file, top_k, daerah, model, engine, store, catalog, claims)
 
 
 @router.post(
@@ -91,14 +114,26 @@ async def predict(
     engine: SearchEngine = Depends(get_engine),
     store: Store = Depends(get_store),
     catalog: Catalog = Depends(get_catalog),
+    claims: tuple[str, str] | None = Depends(optional_claims),
 ):
-    r = await _run_search(file, top_k, daerah, model, engine, store, catalog)
+    r = await _run_search(file, top_k, daerah, model, engine, store, catalog, claims)
     return {**r, "class_id": r["tebakan"]["id"] if r["tebakan"] else None, "confidence": r["skor"]}
 
 
 @router.post("/feedback", response_model=OkResponse, summary="Simpan umpan balik cocok / tidak cocok")
-def feedback(body: FeedbackIn, store: Store = Depends(get_store)):
+def feedback(
+    body: FeedbackIn,
+    store: Store = Depends(get_store),
+    claims: tuple[str, str] | None = Depends(optional_claims),
+):
     if not store.query_exists(body.query_id):
         raise HTTPException(404, "Pencarian tidak ditemukan.")
     store.set_feedback(body.query_id, body.cocok)
+    user_email, user_nama = _actor(claims, store)
+    store.log_activity(
+        "feedback",
+        f"Memberi feedback: {'Akurat' if body.cocok else 'Kurang Tepat'}",
+        user_email=user_email,
+        user_nama=user_nama,
+    )
     return OkResponse()

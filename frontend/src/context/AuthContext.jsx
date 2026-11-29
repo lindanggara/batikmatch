@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import { loginAdmin as loginAdminApi } from "../api/admin";
+import { loginKolektor, registerKolektor } from "../api/auth";
 
 const KUNCI_AUTH = "batikmatch_auth_v1";
 const AuthContext = createContext(null);
@@ -7,8 +8,8 @@ const AuthContext = createContext(null);
 function bacaSesi() {
   try {
     const sesi = JSON.parse(localStorage.getItem(KUNCI_AUTH) || "null");
-    // Sesi admin tiruan dari versi lama (token "mock-jwt-...") tidak diterima backend: buang.
-    if (sesi?.role === "admin" && (!sesi.token || sesi.token.startsWith("mock-"))) {
+    // Sesi lama tanpa token atau token tiruan ("mock-...") tidak diterima: buang.
+    if (sesi && (!sesi.token || String(sesi.token).startsWith("mock-"))) {
       localStorage.removeItem(KUNCI_AUTH);
       return null;
     }
@@ -42,15 +43,31 @@ export function AuthProvider({ children }) {
     [simpan]
   );
 
-  /** Login kolektor: hanya personalisasi lokal (favorit, riwayat), tanpa akses ke backend. */
-  const login = useCallback(
-    ({ email, nama }) =>
-      simpan({
-        email: email || "kolektor@batikmatch.id",
-        nama: nama || "Kolektor Batik",
+  /** Login kolektor lewat backend (POST /auth/login). */
+  const loginUser = useCallback(
+    async ({ email, password }) => {
+      const hasil = await loginKolektor({ email, password });
+      return simpan({
+        email: hasil.email,
+        nama: hasil.nama,
         role: "user",
-        token: null,
-      }),
+        token: hasil.token,
+      });
+    },
+    [simpan]
+  );
+
+  /** Daftar akun kolektor baru lewat backend (POST /auth/register). */
+  const registerUser = useCallback(
+    async ({ nama, email, password }) => {
+      const hasil = await registerKolektor({ nama, email, password });
+      return simpan({
+        email: hasil.email,
+        nama: hasil.nama,
+        role: "user",
+        token: hasil.token,
+      });
+    },
     [simpan]
   );
 
@@ -64,9 +81,10 @@ export function AuthProvider({ children }) {
       value={{
         user,
         role: user?.role || "guest",
-        isAuthenticated: Boolean(user),
+        isAuthenticated: Boolean(user?.token),
         isAdmin: user?.role === "admin" && Boolean(user?.token),
-        login,
+        loginUser,
+        registerUser,
         loginAdmin,
         logout,
       }}
@@ -84,7 +102,8 @@ export function useAuth() {
       role: "guest",
       isAuthenticated: false,
       isAdmin: false,
-      login: () => null,
+      loginUser: async () => null,
+      registerUser: async () => null,
       loginAdmin: async () => null,
       logout: () => {},
     };

@@ -1,4 +1,4 @@
-﻿"""BatikMatch API.
+"""BatikMatch API.
 
 Jalankan dari folder backend:
     uvicorn app.main:app --reload
@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .catalog import Catalog
 from .config import settings
 from .engine import SearchEngine
-from .routes import admin, meta, motifs, search
+from .routes import admin, auth, meta, motifs, search
 from .store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -49,5 +49,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (meta.router, search.router, motifs.router, admin.router):
+for r in (meta.router, search.router, motifs.router, admin.router, auth.router):
     app.include_router(r)
