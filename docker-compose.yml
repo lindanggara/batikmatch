@@ -1,0 +1,20 @@
+﻿services:
+  batiklens-backend:
+    build: ./backend
+    container_name: batiklens-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
+  batiklens-frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://103.176.78.251:8000
+        VITE_USE_MOCK: "false"
+    container_name: batiklens-frontend
+    restart: unless-stopped
+    depends_on:
+      - batiklens-backend
+    ports:
+      - "8080:80"
