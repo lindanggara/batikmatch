@@ -118,7 +118,7 @@ export default function AdminLoginPage() {
               </div>
               <div className="rounded-2xl border border-white/25 bg-white/12 px-3.5 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/20">
                 <span className="block text-[10px] font-bold text-[#DFB8A4] uppercase">Performa CBIR</span>
-                <span className="text-xs font-extrabold text-white">P@5 82.5% • mAP 73.1%</span>
+                <span className="text-xs font-extrabold text-white">P@5 78.6% • mAP 71.0%</span>
               </div>
             </div>
           </div>

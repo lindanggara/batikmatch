@@ -120,13 +120,13 @@ export default function AppLayout({ children }) {
     <div className="flex min-h-screen text-[#432912] selection:bg-[#AD7559]/30">
       <aside
         className={`border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] sticky top-0 z-30 hidden h-screen overflow-y-auto shrink-0 flex-col justify-between border-r border-white/60 transition-all duration-300 ease-out lg:flex ${
-          sidebarTutup ? "w-[84px] px-3 py-5" : "w-64 p-5"
+          sidebarTutup ? "w-[84px] px-3 py-5" : "w-72 p-5"
         }`}
       >
         <div>
-          <div className={`flex items-center ${sidebarTutup ? "flex-col gap-3" : "justify-between px-1"}`}>
-            <Link to="/" title="BatikMatch Beranda">
-              {sidebarTutup ? <BatikMatchMascot size={40} /> : <BatikMatchLogo size={40} />}
+          <div className={`flex items-center ${sidebarTutup ? "flex-col gap-3" : "justify-between gap-2 px-1"}`}>
+            <Link to="/" title="BatikMatch Beranda" className="min-w-0 flex-1">
+              {sidebarTutup ? <BatikMatchMascot size={40} /> : <BatikMatchLogo size={36} />}
             </Link>
 
             <button
@@ -134,9 +134,9 @@ export default function AppLayout({ children }) {
               onClick={toggleSidebar}
               title={sidebarTutup ? "Buka Sidebar (Ctrl+B)" : "Tutup Sidebar (Ctrl+B)"}
               aria-label={sidebarTutup ? "Buka Sidebar" : "Tutup Sidebar"}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#C59C8A]/50 bg-white/75 text-xs font-bold text-[#432912] shadow-2xs transition hover:bg-[#AD7559] hover:text-[#2B170A]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#C59C8A]/50 bg-white/75 text-xs font-bold text-[#432912] shadow-2xs transition hover:bg-[#AD7559] hover:text-white"
             >
-              {sidebarTutup ? "»" : "«"}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-4 w-4" aria-hidden="true"><path d={sidebarTutup ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
 
@@ -264,6 +264,7 @@ export default function AppLayout({ children }) {
 
           )}
         </div>
+      
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

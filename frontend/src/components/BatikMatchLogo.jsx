@@ -7,7 +7,7 @@ export function BatikMatchMascot({ size = 40, className = "" }) {
       <img
         src="/logo-batikmatch.jpg"
         alt="BatikMatch Logo"
-        className="h-full w-full scale-145 object-cover object-center mix-blend-multiply brightness-95 contrast-105 transition-transform duration-300 group-hover/logo:scale-155 select-none"
+        className="h-full w-full scale-120 object-cover object-center mix-blend-multiply brightness-95 contrast-105 transition-transform duration-300 group-hover/logo:scale-125 select-none"
       />
     </span>
   );
@@ -15,17 +15,17 @@ export function BatikMatchMascot({ size = 40, className = "" }) {
 
 export default function BatikMatchLogo({ size = 40, showTagline = true }) {
   return (
-    <div className="inline-flex items-center gap-3 select-none">
+    <div className="inline-flex min-w-0 items-center gap-2.5 select-none">
       <BatikMatchMascot size={size} />
       <div className="min-w-0">
-        <div className="flex items-center gap-1 text-lg font-extrabold tracking-tight leading-none">
+        <div className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight leading-snug">
           <span className="text-[#432912]">Batik</span>
           <span className="text-[#AD7559]">Match</span>
           <span className="text-xs text-[#AD7559]">✦</span>
         </div>
         {showTagline && (
-          <span className="mt-1 block text-[10px] font-semibold tracking-wider text-[#85522F] uppercase">
-            Wastra AI Studio
+          <span className="mt-0.5 block whitespace-nowrap text-[8px] font-bold tracking-[0.08em] text-[#85522F] uppercase">
+            Studio Pencocokan Wastra
           </span>
         )}
       </div>

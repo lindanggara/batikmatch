@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { KATALOG, unduhDatasetCSV, unduhDatasetJSON } from "../data/katalogMotif";
 import { BatikMatchMascot } from "../components/BatikMatchLogo";
+import { useAuth } from "../context/AuthContext";
 
 const METRIK_MODEL = [
-  { label: "PRECISION@5 (P@5)", nilai: "82.5%", ket: "Relevansi 5 motif teratas pada 295 citra uji (D6 EfficientNet-B0)" },
-  { label: "MEAN AVERAGE PRECISION (mAP)", nilai: "73.1%", ket: "Performa retrieval seluruh peringkat (P@10 mencapai 80.8%)" },
+  { label: "PRECISION@5 (P@5)", nilai: "78.6%", ket: "Relevansi 5 motif teratas pada 295 citra uji (D6 EfficientNet-B0)" },
+  { label: "MEAN AVERAGE PRECISION (mAP)", nilai: "71.0%", ket: "Performa retrieval seluruh peringkat (P@10 mencapai 78.0%)" },
   { label: "Latensi Inferensi", nilai: "< 180 ms", ket: "Ekstraksi vektor embedding 224×224 px" },
   { label: "Dataset Kaggle", nilai: "15 Kelas", ket: "1.326 citra bersih (1.031 latih · 295 uji)" },
 ];
@@ -31,38 +32,63 @@ const PIPELINE = [
   },
 ];
 
-const FAQ_LIST = [
-  {
-    tanya: "Dari mana sumber dataset 15 motif batik pada BatikMatch?",
-    jawab: "Dataset referensi mengacu pada koleksi 1.326 citra bersih (1.031 latih · 295 uji) yang mencakup 15 ragam motif klasik Nusantara dari Sumatra, Jawa, Bali, hingga Papua.",
-  },
-  {
-    tanya: "Bagaimana cara mendapatkan akurasi terbaik saat menggunakan kamera?",
-    jawab: "Posisikan pola berulang kain batik di dalam kotak pemandu 1:1 dengan pencahayaan merata dan hindari lipatan tajam.",
-  },
-  {
-    tanya: "Apa perbedaan peran Guest, Kolektor (User), dan Admin?",
-    jawab: "Guest dapat memindai dan membandingkan motif secara bebas; Kolektor dapat menyimpan koleksi favorit & riwayat; Admin dapat mengelola kelas dataset motif.",
-  },
-  {
-    tanya: "Mengapa sistem menggunakan metode CBIR (Cosine Similarity) dibanding klasifikasi biasa?",
-    jawab:
-      "Pendekatan Content-Based Image Retrieval (CBIR) dengan ekstraksi fitur EfficientNet-B0 memungkinkan sistem mengukur kemiripan tekstur visual secara langsung terhadap seluruh galeri referensi, sehingga tetap mampu menampilkan motif terdekat meskipun corak kain memiliki variasi warna atau pencahayaan baru.",
-  },
-  {
-    tanya: "Apa arti metrik Precision@5 (82.5%) dan mAP (73.1%) pada hasil evaluasi?",
-    jawab:
-      "Precision@5 sebesar 82.5% menunjukkan bahwa rata-rata lebih dari 4 dari 5 rekomendasi motif teratas yang ditampilkan sistem benar-benar sesuai dengan kelas motif asli pada data uji, sedangkan mAP 73.1% mengukur ketepatan urutan relevansi di seluruh peringkat pencarian.",
-  },
-  {
-    tanya: "Bagaimana jika kain batik memiliki perpaduan dua motif sekaligus?",
-    jawab:
-      "Sistem akan menampilkan peringkat skor kemiripan teratas beserta persentase kecocokannya. Kamu juga dapat menggunakan fitur Pemotong Gambar (Cropper 1:1) untuk memfokuskan pemindaian pada salah satu bagian ornamen utama terlebih dahulu.",
-  },
-];
+const FAQ_BY_ROLE = {
+  user: [
+    {
+      tanya: "Bagaimana cara memotret kain batik agar hasil pencocokan motif lebih akurat?",
+      jawab:
+        "Gunakan pencahayaan yang merata tanpa bayangan tajam atau pantulan silau, posisikan motif utama sejajar kamera, dan manfaatkan cropper 1:1 untuk memfokuskan satu pola berulang bila kain memiliki motif campuran atau ornamen padat.",
+    },
+    {
+      tanya: "Bagaimana cara membaca hasil pencocokan kemiripan visual dan metrik evaluasi test set?",
+      jawab:
+        "Sistem mengurutkan kandidat motif berdasarkan kemiripan fitur visual (CBIR dengan embedding EfficientNet-B0) terhadap galeri referensi. Sebagai acuan pada data uji (295 citra, 15 kelas), performa model berada di P@5 78.6% (78.64%), P@10 78.0% (77.97%), dan mAP 71.0% (70.95%).",
+    },
+    {
+      tanya: "Mengapa motif seperti Batik Lasem, Batik Bali, atau Batik Pala perlu dicek lebih teliti?",
+      jawab:
+        "Beberapa ragam motif memiliki variasi corak, pewarnaan, atau kemiripan visual lintas kelas yang lebih tinggi pada evaluasi test set sehingga skor AP atau Top-1-nya lebih menantang. Selalu bandingkan tebakan teratas dengan daftar motif serupa di bawahnya.",
+    },
+    {
+      tanya: "Apa arti skor rendah atau status motif belum dikenal?",
+      jawab:
+        "Bila kemiripan berada di bawah ambang kalibrasi model (0.4612 untuk efficientnet_b0_finetuned) atau margin antar kandidat terlalu tipis, hasil perlu diperlakukan sebagai indikasi awal. Coba ambil foto ulang pada area motif yang lebih jelas atau bandingkan beberapa kandidat teratas.",
+    },
+    {
+      tanya: "Apa perbedaan akses Guest, Kolektor (User), dan Admin/Kurator?",
+      jawab:
+        "Guest dapat mencoba pencocokan dan melihat katalog motif; Kolektor (User) dapat mengelola koleksi tersimpan dan riwayat pencarian; sedangkan Admin/Kurator menangani pengelolaan data motif, pemantauan feedback, dan kualitas galeri.",
+    },
+  ],
+  admin: [
+    {
+      tanya: "Apa saja yang perlu diperiksa saat menambah data atau memperbarui galeri motif?",
+      jawab:
+        "Pastikan label kelas sesuai dengan 15 ragam motif, kualitas/resolusi citra layak pakai, serta tidak ada duplikasi berlebih atau kebocoran data (leakage) antar pembagian data latih, validasi, dan uji.",
+    },
+    {
+      tanya: "Bagaimana memanfaatkan log feedback pengguna dan query dengan skor rendah?",
+      jawab:
+        "Tinjau umpan balik (cocok/tidak cocok) dan pencarian di bawah ambang untuk menemukan motif yang sering tertukar atau kurang terwakili di galeri?khususnya kelas dengan tantangan tinggi seperti Batik Lasem dan Batik Bali.",
+    },
+    {
+      tanya: "Kapan ambang threshold dan evaluasi model perlu dikalibrasi ulang?",
+      jawab:
+        "Lakukan evaluasi ulang dan perbarui kalibrasi ambang (artifacts/thresholds.json, saat ini 0.4612 untuk efficientnet_b0_finetuned) setiap kali terjadi pembaruan bobot model, perubahan embedding galeri, atau penambahan kelas/distribusi data.",
+    },
+    {
+      tanya: "Apa praktik terbaik menjaga konsistensi katalog dan riwayat operasional?",
+      jawab:
+        "Catat perubahan galeri atau konfigurasi secara terstruktur, hindari pencampuran data mentah belum terkurasi ke galeri utama, dan verifikasi kembali metrik evaluasi setelah perubahan signifikan.",
+    },
+  ],
+};
 
 export default function AboutPage() {
+  const { role, isAdmin } = useAuth();
+  const roleAktif = isAdmin || role === "admin" ? "admin" : "user";
   const [faqAktif, setFaqAktif] = useState(0);
+  const daftarFaq = FAQ_BY_ROLE[roleAktif] || FAQ_BY_ROLE.user;
 
   return (
     <div className="space-y-8">
@@ -122,10 +148,14 @@ export default function AboutPage() {
           </div>
 
           {/* Kartu Maskot BatikMatch */}
-          <div className="flex flex-col items-center rounded-[28px] border border-[#C69C72]/80 bg-[#EAD4BC]/92 p-6 text-center shadow-md backdrop-blur-md">
-            <BatikMatchMascot size={88} />
-            <p className="mt-3 text-sm font-extrabold text-[#2B170A]">BatikMatch AI</p>
-            <p className="mt-1 inline-block rounded-full bg-[#2B170A]/65 px-3 py-0.5 text-[11px] font-medium text-[#F9E7D2]">Maskot Lensa &amp; Canting Kawung</p>
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-[#D8B898]/70 bg-[#F5EFE6]/65 px-6 py-7 text-center backdrop-blur-xl">
+            <BatikMatchMascot size={96} />
+            <p className="mt-4 text-base font-extrabold tracking-tight text-[#432912]">
+              BatikMatch
+            </p>
+            <p className="mt-1 text-xs font-medium text-[#85522F]">
+              Pencocokan Motif &bull; CBIR
+            </p>
           </div>
         </div>
       </section>
@@ -178,24 +208,77 @@ export default function AboutPage() {
             </Link>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {KATALOG.map((m, idx) => (
-              <Link
-                key={m.id}
-                to="/hasil"
-                state={{ contohId: m.id }}
-                className="flex items-center gap-2 rounded-xl border border-[#C59C8A]/45 bg-white/75 px-3 py-2 text-xs font-bold text-[#432912] transition hover:bg-[#AD7559] hover:text-white"
-              >
-                <span className="font-mono text-[10px] opacity-60">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <span className="truncate">{m.nama.replace("Batik ", "")}</span>
-              </Link>
-            ))}
+          <p className="mt-1 text-xs text-[#432912]/65">
+            Pilih motif untuk membuka contoh hasil pencocokan.
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {KATALOG.map((m, idx) => {
+              const labelMotif = m.nama.replace(/^Batik\s+/i, "");
+              const gbrLokal = `/motif/${m.id}.jpg`;
+              const temaKartu = [
+                {
+                  card: "border-[#D8B898]",
+                  overlay: "bg-gradient-to-br from-white/10 via-[#FAF8F5]/15 to-[#EAD2B5]/25",
+                  badge: "bg-[#FAF8F5]/95 text-[#6E4223] shadow-xs",
+                },
+                {
+                  card: "border-[#DFB8A6]",
+                  overlay: "bg-gradient-to-br from-white/10 via-[#FAF8F5]/15 to-[#EBC8B7]/25",
+                  badge: "bg-[#FAF8F5]/95 text-[#7A3E26] shadow-xs",
+                },
+                {
+                  card: "border-[#BFD2C2]",
+                  overlay: "bg-gradient-to-br from-white/10 via-[#FAF8F5]/15 to-[#CEE3D1]/25",
+                  badge: "bg-[#FAF8F5]/95 text-[#2F5738] shadow-xs",
+                },
+                {
+                  card: "border-[#C2CDE0]",
+                  overlay: "bg-gradient-to-br from-white/10 via-[#FAF8F5]/15 to-[#C8D6EA]/25",
+                  badge: "bg-[#FAF8F5]/95 text-[#2B4268] shadow-xs",
+                },
+              ][idx % 4];
+
+              return (
+                <Link
+                  key={m.id}
+                  to="/hasil"
+                  state={{ contohId: m.id }}
+                  className={`group relative flex min-h-[104px] flex-col justify-between overflow-hidden rounded-2xl border bg-[#FAF8F5] p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#432912]/60 hover:shadow-sm ${temaKartu.card}`}
+                >
+                  <img
+                    src={gbrLokal}
+                    alt={labelMotif}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      if (m.gambar) {
+                        e.currentTarget.src = m.gambar;
+                      }
+                    }}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-300 group-hover:scale-105 group-hover:opacity-85"
+                    loading="lazy"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 bg-white/5 ${temaKartu.overlay}`}
+                  />
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className={`inline-flex h-6 w-6 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${temaKartu.badge}`}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="rounded-full bg-[#FAF8F5]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#432912] shadow-xs transition group-hover:bg-[#432912] group-hover:text-white">
+                      Buka &rarr;
+                    </span>
+                  </div>
+                  <p className="relative z-10 mt-3 inline-block w-fit rounded-lg bg-[#FAF8F5]/95 px-2.5 py-0.5 text-xs font-bold leading-snug text-[#432912] shadow-xs">
+                    {labelMotif}
+                  </p>
+                </Link>
+              );
+            })}
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] p-6 text-[#2B170A] sm:p-7">
+<div className="rounded-[28px] border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] p-6 text-[#2B170A] sm:p-7">
           <span className="text-[10px] font-bold tracking-wider text-[#AD7559] uppercase">
             Panduan &amp; Bantuan
           </span>
@@ -203,8 +286,14 @@ export default function AboutPage() {
             Pertanyaan yang Sering Diajukan
           </h2>
 
+          <p className="mt-2 text-[11px] font-medium text-[#432912]/65">
+            {roleAktif === "admin"
+              ? "Mode Admin / Kurator: fokus pada kurasi data, feedback, dan kalibrasi ambang"
+              : "Mode Pengguna: fokus pada pemindaian motif, skor kemiripan, dan riwayat"}
+          </p>
+
           <div className="mt-4 divide-y divide-[#432912]/10">
-            {FAQ_LIST.map((item, idx) => {
+            {daftarFaq.map((item, idx) => {
               const terbuka = faqAktif === idx;
               return (
                 <div key={item.tanya} className="py-3.5 first:pt-1 last:pb-1">

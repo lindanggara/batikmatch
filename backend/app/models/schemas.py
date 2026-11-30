@@ -4,6 +4,19 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
+
+
+class EvaluasiKelas(BaseModel):
+    ap: float | None = Field(None, description="Average Precision kelas pada test set")
+    p_at_5: float | None = Field(None, description="Precision@5 kelas pada test set")
+    p_at_10: float | None = Field(None, description="Precision@10 kelas pada test set")
+    top1_benar: float | None = Field(None, description="Akurasi Top-1 kelas pada test set")
+    n_query: int | None = Field(None, description="Jumlah query uji kelas tersebut")
+    tingkat_keandalan: str | None = Field(
+        None, description="tinggi (AP>=0.8), menengah (0.6<=AP<0.8), atau perlu_verifikasi (AP<0.6)"
+    )
+
+
 class Motif(BaseModel):
     id: str = Field(examples=["kawung"])
     label: str = Field("", description="Nama kelas di dataset", examples=["Batik Kawung"])
@@ -21,6 +34,7 @@ class Motif(BaseModel):
     gambar: str | None = Field(None, description="Path gambar contoh, relatif ke base URL API", examples=["/images/kawung"])
     jumlah_gambar: int = 0
     tambahan: bool = Field(False, description="True kalau motif ditambahkan admin, bukan bawaan dataset")
+    evaluasi_kelas: EvaluasiKelas | None = None
 
 
 class MotifMirip(BaseModel):

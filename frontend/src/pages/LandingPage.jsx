@@ -35,11 +35,11 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
         <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-4 rounded-full border border-white/75 bg-[#FAF8F5]/85 px-5 py-2.5 shadow-[0_10px_28px_rgba(67,41,18,0.07)] backdrop-blur-xl">
           <Link to="/">
-            <BatikMatchLogo size={36} />
+            <BatikMatchLogo size={46} />
           </Link>
 
           <nav className="hidden items-center gap-6 text-xs font-bold text-[#432912]/75 md:flex">
-            <a href="#demo-interaktif" className="transition hover:text-[#AD7559]">Simulasi AI</a>
+            <a href="#demo-interaktif" className="transition hover:text-[#AD7559]">Demo Pencocokan</a>
             <a href="#fitur-utama" className="transition hover:text-[#AD7559]">Fitur Studio</a>
             <a href="#komparasi-preview" className="transition hover:text-[#AD7559]">Komparasi</a>
             <a href="#katalog-sorotan" className="transition hover:text-[#AD7559]">15 Motif</a>
@@ -75,7 +75,7 @@ export default function LandingPage() {
                 <BatikLensMascotIcon size={46} animated={autoScan} />
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#C59C8A]/70 bg-white/85 py-1 pr-3.5 pl-1.5 text-[11px] font-bold text-[#85522F]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                <span>Wastra AI &bull; 15 Kelas Batik Nusantara</span>
+                <span>Pencocokan CBIR &bull; 15 Kelas Batik Nusantara</span>
               </div>
               </div>
 
@@ -85,7 +85,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="max-w-lg text-xs leading-relaxed text-[#432912]/75 sm:text-sm">
-                Dari pakem klasik keraton hingga corak pesisir yang ekspresif. Arahkan kamera atau unggah foto kainmu—<strong>BatikMatch</strong> mengidentifikasi motif, filosofi, dan sejarahnya dalam sekejap.
+                Dari pakem klasik keraton hingga corak pesisir yang ekspresif. Coba simulasi pencocokan kemiripan visual—<strong>BatikMatch</strong> memperkirakan kandidat motif terdekat dari 15 ragam uji beserta filosofi dan sejarahnya, lalu membandingkan motif serupa.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -111,7 +111,7 @@ export default function LandingPage() {
                   <p className="text-[11px] font-semibold text-[#85522F]">Ragam Motif Asli</p>
                 </div>
                 <div>
-                  <span className="text-xl font-extrabold text-[#432912] sm:text-2xl">82.5%</span>
+                  <span className="text-xl font-extrabold text-[#432912] sm:text-2xl">78.6%</span>
                   <p className="text-[11px] font-semibold text-[#85522F]">Precision@5 CBIR</p>
                 </div>
                 <div>
@@ -502,13 +502,13 @@ export default function LandingPage() {
           <div className="grid gap-8 pb-7 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 aspect-square shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#B89778] bg-[#F5EFE6] shadow-2xs"><img src="/logo-batikmatch.jpg" alt="BatikMatch Logo" className="h-full w-full scale-145 object-cover object-center mix-blend-multiply brightness-95 contrast-105" /></span>
+                <span className="inline-flex h-14 w-14 aspect-square shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#B89778] bg-[#F5EFE6] shadow-2xs"><img src="/logo-batikmatch.jpg" alt="BatikMatch Logo" className="h-full w-full scale-145 object-cover object-center mix-blend-multiply brightness-95 contrast-105" /></span>
                 <div>
                   <p className="text-base font-extrabold tracking-tight text-[#2B170A]">
                     Batik <span className="text-[#85522F]">Match</span>
                   </p>
                   <p className="text-[10px] font-bold tracking-widest text-[#85522F] uppercase">
-                    Wastra AI Studio
+                    Studio Pencocokan Wastra
                   </p>
                 </div>
               </div>

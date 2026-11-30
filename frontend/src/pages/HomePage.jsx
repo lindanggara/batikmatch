@@ -247,7 +247,7 @@ export default function HomePage() {
             Uji Coba Sampel Dataset ({KATALOG.length} Motif)
           </h2>
           <p className="text-xs text-[#432912]/60">
-            Klik salah satu kain di bawah untuk simulasi klasifikasi &amp; ensiklopedia instan
+            Klik salah satu kain di bawah untuk uji pencocokan motif &amp; ensiklopedia instan
           </p>
         </div>
 

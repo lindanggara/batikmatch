@@ -38,6 +38,50 @@ def _label(skor: float, jenis: str) -> str | None:
     return "Sedikit mirip"
 
 
+
+# --- EVALUASI PER KELAS (TEST SET) ---
+from pathlib import Path as _EvalPath
+import pandas as _pd
+
+_RESULTS_PER_CLASS_PATH = _EvalPath(__file__).resolve().parents[3] / "artifacts" / "results_test_per_class.csv"
+_CLASS_EVAL_LOOKUP: dict[str, dict] = {}
+
+if _RESULTS_PER_CLASS_PATH.exists():
+    _df_eval = _pd.read_csv(_RESULTS_PER_CLASS_PATH)
+    for _, _r in _df_eval.iterrows():
+        _ap = float(_r["AP"])
+        if _ap >= 0.80:
+            _keandalan = "tinggi"
+        elif _ap >= 0.60:
+            _keandalan = "menengah"
+        else:
+            _keandalan = "perlu_verifikasi"
+
+        _entry = {
+            "ap": round(_ap, 4),
+            "p_at_5": round(float(_r["P@5"]), 4),
+            "p_at_10": round(float(_r["P@10"]), 4),
+            "top1_benar": round(float(_r["top1_benar"]), 4),
+            "n_query": int(_r["n_query"]),
+            "tingkat_keandalan": _keandalan,
+        }
+        _nama_kelas = str(_r["kelas"]).strip()
+        _CLASS_EVAL_LOOKUP[_nama_kelas] = _entry
+        _CLASS_EVAL_LOOKUP[_nama_kelas.lower()] = _entry
+
+
+def _with_class_eval(motif_obj: dict) -> dict:
+    for candidate in (motif_obj.get("label"), motif_obj.get("nama")):
+        if candidate:
+            key = str(candidate).strip()
+            if key in _CLASS_EVAL_LOOKUP:
+                return {**motif_obj, "evaluasi_kelas": _CLASS_EVAL_LOOKUP[key]}
+            if key.lower() in _CLASS_EVAL_LOOKUP:
+                return {**motif_obj, "evaluasi_kelas": _CLASS_EVAL_LOOKUP[key.lower()]}
+    return {**motif_obj, "evaluasi_kelas": None}
+# --- END EVALUASI PER KELAS ---
+
+
 async def _run_search(
     file, top_k, daerah, model, engine: SearchEngine, store: Store, catalog: Catalog, claims: tuple[str, str] | None
 ) -> dict:
@@ -77,11 +121,11 @@ async def _run_search(
     )
     return {
         **base,
-        "tebakan": motif_out(motifs[top_id], engine),
+        "tebakan": _with_class_eval(motif_out(motifs[top_id], engine)),
         "skor": round(top_skor, 4),
         "yakin": yakin,
         "mirip": [
-            {"motif": motif_out(motifs[mid], engine), "peringkat": n, "skor": round(s, 4), "label": _label(s, idx.jenis)}
+            {"motif": _with_class_eval(motif_out(motifs[mid], engine)), "peringkat": n, "skor": round(s, 4), "label": _label(s, idx.jenis)}
             for n, (mid, s) in enumerate(ranked[1 : top_k + 1], start=2)
         ],
     }
@@ -173,7 +217,7 @@ from security_and_thresholds import read_validated_image as _bm_read_validated_i
 
 async def prepare_validated_scan_input(
     file: UploadFile,
-    confidence_threshold: float = 0.65,
+    confidence_threshold: float = 0.4612,
     similarity_min_score: float = 0.45,
     top_k: int = 5,
 ):
