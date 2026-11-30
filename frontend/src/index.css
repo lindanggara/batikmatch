@@ -810,3 +810,46 @@ body {
   --bm-accent-soft: #AD7559;
   --bm-border: #E8DFD5;
 }
+.animate-batik-mascot {
+  animation: batik-mascot-float 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-batik-mascot {
+    animation: none;
+  }
+}
+@keyframes batik-mascot-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+@keyframes batik-mascot-halo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+.animate-batik-mascot {
+  animation: batik-mascot-float 3.1s ease-in-out infinite;
+}
+
+.animate-batik-mascot-halo {
+  animation: batik-mascot-halo 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-batik-mascot,
+  .animate-batik-mascot-halo {
+    animation: none;
+  }
+}

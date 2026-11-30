@@ -6,6 +6,7 @@ import CameraCapture from "../components/CameraCapture";
 import ImageCropperModal from "../components/ImageCropperModal";
 import useFavoritLokal from "../hooks/useFavoritLokal";
 import { useToast } from "../context/ToastContext";
+import { BatikLensMascotIcon } from "../components/BatikMatchLogo";
 
 export default function HomePage() {
   const nav = useNavigate();
@@ -146,40 +147,66 @@ export default function HomePage() {
         {/* Kolom Kanan: Kartu Pipeline AI (Sogan) + Tips Pemindaian (Sage) */}
         <div className="flex flex-col justify-between gap-5">
           {/* Kartu Sogan Gelap: Alur & Arsitektur Klasifikasi */}
-          <div className="glass-card-motion glass-sogan relative overflow-hidden rounded-[28px] p-6">
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full border border-[#E5BFA9]/30 bg-white/10 px-3 py-0.5 text-[10px] font-bold tracking-wider text-[#F4D5B8] uppercase">
+          <div
+            style={{ background: "linear-gradient(135deg, #5E3518 0%, #93582E 52%, #351B0A 100%)" }}
+            className="relative overflow-hidden rounded-[28px] border border-[#E6BC8A]/45 p-6 text-white shadow-[0_20px_45px_rgba(53,27,10,0.28)]"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-16 h-52 w-52 rounded-full bg-[#F7CA88]/25 blur-2xl"
+            />
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="rounded-full border border-[#F5D5AE]/45 bg-[#2B170A]/45 px-3 py-0.5 text-[10px] font-bold tracking-wider text-[#FFE4BE] uppercase">
                 Mesin Visi Komputer
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/40 bg-[#143624]/75 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                 15 Kelas Siap
               </span>
             </div>
 
-            <h3 className="mt-3 text-base font-bold text-white">
-              EfficientNet-B0 + Pencarian Kemiripan CBIR
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#F5EBE1]/80">
-              Sistem mengekstraksi vektor ciri tekstur motif lalu mencocokkannya dengan basis data wastra Nusantara menggunakan <strong>Cosine Similarity</strong>.
-            </p>
+            <div className="relative z-10 mt-3 flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-white drop-shadow-xs">
+                  EfficientNet-B0 + Pencarian Kemiripan CBIR
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#F8ECE0]">
+                  Sistem mengekstraksi vektor ciri tekstur motif lalu mencocokkannya dengan basis data wastra Nusantara menggunakan <strong className="font-bold text-[#FFD8A1]">Cosine Similarity</strong>.
+                </p>
+              </div>
+              <div className="shrink-0 rounded-2xl border border-[#F5D5AE]/40 bg-[#FAF4EB] p-1 shadow-md">
+                <BatikLensMascotIcon size={40} animated={true} glow={false} />
+              </div>
+            </div>
 
             {/* 3 Langkah Alur Singkat */}
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <span className="text-[10px] font-extrabold text-[#E5BFA9]">01. INPUT</span>
+            <div className="relative z-10 mt-4 grid grid-cols-3 gap-2.5">
+              <div
+                style={{ background: "linear-gradient(145deg, #8A522A 0%, #4A2811 100%)" }}
+                className="rounded-2xl border border-[#F3D2AA]/30 p-3 shadow-xs"
+              >
+                <span className="text-[10px] font-extrabold text-[#FFD59E]">01. INPUT</span>
                 <p className="mt-0.5 text-[11px] font-semibold text-white">Foto / Kamera</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <span className="text-[10px] font-extrabold text-[#E5BFA9]">02. CROP</span>
+              <div
+                style={{ background: "linear-gradient(145deg, #A16335 0%, #573015 100%)" }}
+                className="rounded-2xl border border-[#F3D2AA]/30 p-3 shadow-xs"
+              >
+                <span className="text-[10px] font-extrabold text-[#FFD59E]">02. CROP</span>
                 <p className="mt-0.5 text-[11px] font-semibold text-white">Fokus Pola 1:1</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <span className="text-[10px] font-extrabold text-[#E5BFA9]">03. BEDAH</span>
+              <div
+                style={{ background: "linear-gradient(145deg, #B87442 0%, #633718 100%)" }}
+                className="rounded-2xl border border-[#F3D2AA]/30 p-3 shadow-xs"
+              >
+                <span className="text-[10px] font-extrabold text-[#FFE4BE]">03. BEDAH</span>
                 <p className="mt-0.5 text-[11px] font-semibold text-white">Top-5 &amp; Filosofi</p>
               </div>
             </div>
           </div>
+
+          
 
           {/* Kartu Sage Lembut: Panduan Foto Akurat */}
           <div className="glass-card-motion glass-sage rounded-[28px] p-6">

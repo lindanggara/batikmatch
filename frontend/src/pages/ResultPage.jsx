@@ -4,6 +4,7 @@ import { cariMotif, GagalPencarian, kirimUmpanBalik } from "../api/pencarianLoka
 import KartuMotifBaru, { LingkaranFotoBatik } from "../components/KartuMotifBaru";
 import useFavoritLokal from "../hooks/useFavoritLokal";
 import { simpanKeRiwayat } from "./HistoryPage";
+import { BatikLensMascotIcon } from "../components/BatikMatchLogo";
 
 const HATI = "M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z";
 
@@ -117,13 +118,8 @@ export default function ResultPage() {
         className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B170A]/50 p-4 backdrop-blur-md"
       >
         <div className="w-full max-w-md rounded-[28px] border border-white/75 bg-[#FFFFFF]/95 p-6 text-[#432912] shadow-2xl">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#C59C8A]/50 bg-white shadow-xs">
-              <div
-                className="pola-kawung h-8 w-8 animate-spin rounded-full"
-                style={{ animationDuration: "3.5s" }}
-              />
-            </div>
+          <div className="flex items-center gap-3">
+            <BatikLensMascotIcon size={52} animated={true} glow={true} />
             <div>
               <h2 className="text-base font-extrabold text-[#432912]">Sedang menganalisis motif...</h2>
               <p className="text-xs font-medium text-[#432912]/65">

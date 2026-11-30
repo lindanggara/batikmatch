@@ -1,6 +1,6 @@
 import { useState , useEffect } from "react";
 import { Link } from "react-router-dom";
-import BatikMatchLogo, { BatikMatchMascot } from "../components/BatikMatchLogo";
+import BatikMatchLogo, { BatikLensMascotIcon, BatikMatchMascot } from "../components/BatikMatchLogo";
 import { KATALOG } from "../data/katalogMotif";
 import KartuMotifBaru, { LingkaranFotoBatik } from "../components/KartuMotifBaru";
 import useFavoritLokal from "../hooks/useFavoritLokal";
@@ -71,9 +71,12 @@ export default function LandingPage() {
           <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Kiri: Teks & CTA */}
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C59C8A]/70 bg-white/85 px-3.5 py-1 text-[11px] font-bold text-[#85522F]">
+              <div className="flex flex-wrap items-center gap-3">
+                <BatikLensMascotIcon size={46} animated={autoScan} />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#C59C8A]/70 bg-white/85 py-1 pr-3.5 pl-1.5 text-[11px] font-bold text-[#85522F]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                 <span>Wastra AI &bull; 15 Kelas Batik Nusantara</span>
+              </div>
               </div>
 
               <h1 className="font-serif text-3xl font-extrabold leading-[1.16] tracking-tight text-[#432912] sm:text-4xl lg:text-[42px]">
@@ -499,9 +502,7 @@ export default function LandingPage() {
           <div className="grid gap-8 pb-7 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#3B210E] text-sm font-extrabold text-[#F5D6C3]">
-                  BM
-                </div>
+                <span className="inline-flex h-11 w-11 aspect-square shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#B89778] bg-[#F5EFE6] shadow-2xs"><img src="/logo-batikmatch.jpg" alt="BatikMatch Logo" className="h-full w-full scale-145 object-cover object-center mix-blend-multiply brightness-95 contrast-105" /></span>
                 <div>
                   <p className="text-base font-extrabold tracking-tight text-[#2B170A]">
                     Batik <span className="text-[#85522F]">Match</span>
