@@ -366,57 +366,63 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen p-5 text-[#432912] sm:p-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header Editorial Ringan dengan Ornamen Batik Kawung Samar */}
-        <header className="border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] relative overflow-hidden rounded-[28px] border border-[#C59C8A]/50 px-6 py-5 shadow-sm">
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-72 opacity-20"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2385522F' stroke-width='1.5'%3E%3Cellipse cx='60' cy='32' rx='14' ry='24'/%3E%3Cellipse cx='60' cy='88' rx='14' ry='24'/%3E%3Cellipse cx='32' cy='60' rx='24' ry='14'/%3E%3Cellipse cx='88' cy='60' rx='24' ry='14'/%3E%3Ccircle cx='60' cy='60' r='8'/%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundSize: "90px 90px",
-              maskImage: "linear-gradient(to left, black, transparent)",
-              WebkitMaskImage: "linear-gradient(to left, black, transparent)",
+        <header className="relative overflow-hidden rounded-[28px] border border-[#D8B898]/80 bg-[#432912] px-5 py-5 text-white shadow-[0_14px_34px_rgba(43,23,10,0.12)] sm:px-6">
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsImEMAGlmE4dl4-zah_OxmKxlRycx7UTSt090AItcjw&s=10"
+            alt=""
+            aria-hidden="true"
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fb) {
+                e.currentTarget.dataset.fb = "1";
+                e.currentTarget.src = "https://cdn-1.timesmedia.co.id/images/2023/10/02/batik-9.jpg";
+              }
             }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
           />
-
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2B170A]/75 via-[#2B170A]/45 to-[#2B170A]/25"
+          />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <BatikMatchLogo size={40} showTagline={false} />
-              <div className="h-9 w-px bg-[#432912]/15" />
-              <div>
+              <div className="rounded-2xl bg-white/95 px-2.5 py-1.5 shadow-2xs">
+                <BatikMatchLogo size={36} showTagline={false} />
+              </div>
+              <div className="h-9 w-px bg-white/25" />
+              <div className="[text-shadow:0_2px_10px_rgba(43,23,10,0.85)]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold tracking-widest text-[#AD7559] uppercase">
+                  <span className="text-[10px] font-bold tracking-widest text-[#F5D6C3] uppercase">
                     Panel Kurator &bull; {user?.email || user?.nama}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      modeApi
-                        ? "bg-emerald-700/15 text-emerald-900"
-                        : "bg-amber-700/15 text-amber-900"
-                    }`}
+                    className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold " + (modeApi ? "bg-emerald-500/25 text-emerald-100 border border-emerald-300/35" : "bg-amber-400/25 text-amber-100 border border-amber-300/35")}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${modeApi ? "bg-emerald-600" : "bg-amber-600"}`} />
-                    {modeApi ? "Terhubung Backend" : "Mode Offline"}
+                    <span
+                      className={"h-1.5 w-1.5 rounded-full " + (modeApi ? "bg-emerald-300" : "bg-amber-200")}
+                    />
+                    {modeApi ? "Terhubung Backend" : "Mode Lokal"}
                   </span>
                 </div>
-                <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#3B210E] sm:text-xl">
+                <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-white sm:text-xl">
                   Dashboard Manajemen Wastra
                 </h1>
               </div>
             </div>
-
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/studio"
-                className="rounded-full border border-[#C59C8A]/70 bg-white/90 px-4 py-2 text-xs font-bold text-[#432912] shadow-2xs transition hover:bg-white"
+                className="rounded-full border border-white/40 bg-white/95 px-4 py-2 text-xs font-bold text-[#2B170A] shadow-2xs transition hover:bg-white"
               >
                 Buka Studio
               </Link>
               <button
                 type="button"
                 onClick={() => {
-                  logout();
-                  nav("/");
+                  keluar();
+                  tampilkanToast("Berhasil keluar dari akun.");
+                  navigate("/", { replace: true });
                 }}
-                className="rounded-full bg-[#432912] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#5A3619]"
+                className="rounded-full bg-[#85522F] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#9B623B]"
               >
                 Keluar
               </button>

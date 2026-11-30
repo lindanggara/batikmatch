@@ -1,421 +1,423 @@
-﻿# BatikLens --- Wastra AI Studio
+﻿
+<div align="center">
 
-> Aplikasi pengenalan motif batik, pencarian kemiripan visual, dan
-> eksplorasi budaya wastra Nusantara berbasis *Computer Vision*.
+# BATIKMATCH
 
-**BatikLens** merupakan aplikasi web *full-stack* yang menggabungkan
-klasifikasi citra menggunakan *Convolutional Neural Network* (CNN)
-berbasis **EfficientNet-B0** dan *Content-Based Image Retrieval* (CBIR).
-Aplikasi ini dirancang untuk membantu pengguna mengenali motif batik
-dari gambar, menemukan motif dengan pola visual serupa, serta
-mempelajari informasi budaya yang berkaitan dengan setiap motif.
+### WAStra AI STUDIO
 
-------------------------------------------------------------------------
+**Discover the Story Behind Every Pattern.**
 
-## Daftar Isi
+An Intelligent Platform for Batik Recognition, Visual Similarity Search, and Cultural Exploration.
 
--   [Latar Belakang](#latar-belakang)
--   [Fitur Utama](#fitur-utama)
--   [Arsitektur Sistem](#arsitektur-sistem)
--   [Cakupan Kelas Motif](#cakupan-kelas-motif)
--   [Struktur Direktori](#struktur-direktori)
--   [Tech Stack](#tech-stack)
--   [Prasyarat](#prasyarat)
--   [Instalasi dan Menjalankan
-    Aplikasi](#instalasi-dan-menjalankan-aplikasi)
--   [Pengujian dan Build Produksi](#pengujian-dan-build-produksi)
--   [Evaluasi Model](#evaluasi-model)
--   [Lisensi](#lisensi)
+<br/>
 
-------------------------------------------------------------------------
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-Bundler-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Styling-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-Deep_Learning-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 
-## Latar Belakang
+<br/>
 
-Indonesia memiliki kekayaan motif batik dengan karakteristik visual,
-filosofi, dan asal daerah yang beragam. Sebagian motif memiliki pola
-atau ornamen yang tampak mirip sehingga tidak selalu mudah dibedakan,
-terutama oleh orang yang belum mengenal ragam batik Nusantara.
+*Bridging Indonesian cultural heritage and artificial intelligence through the power of computer vision.*
 
-BatikLens dikembangkan untuk menghubungkan pelestarian budaya dengan
-pemanfaatan teknologi kecerdasan buatan melalui tiga tujuan utama:
+<br/>
 
-1.  **Identifikasi motif:** membantu pengguna mengenali motif batik
-    berdasarkan gambar yang diunggah atau diambil menggunakan kamera.
-2.  **Pencarian kemiripan visual:** memberikan rekomendasi motif yang
-    memiliki karakteristik visual serupa, bukan hanya menampilkan satu
-    hasil klasifikasi.
-3.  **Edukasi budaya:** menyediakan informasi mengenai filosofi,
-    karakteristik, dan daerah asal motif agar pengguna dapat mengenal
-    batik secara lebih mendalam.
+[Overview](#-overview) •
+[Features](#-application-features) •
+[Architecture](#-system-architecture) •
+[Motif Collection](#-indonesian-batik-collection) •
+[Installation](#-getting-started) •
+[Evaluation](#-model-evaluation) •
+[Team](#-development-team)
 
-## Fitur Utama
+</div>
 
-### 1. Studio Pemindaian (`/studio`)
+---
 
--   Mengunggah gambar melalui pemilihan berkas atau *drag-and-drop*.
--   Mengambil gambar secara langsung menggunakan kamera perangkat.
--   Memotong gambar dengan rasio `1:1` untuk memusatkan area motif yang
-    akan dianalisis.
--   Menampilkan panduan pengambilan gambar agar pola batik terlihat
-    lebih jelas.
+## Overview
 
-### 2. Hasil Analisis (`/hasil`)
+> Every batik pattern tells a story. BatikMatch helps you discover it.
 
--   Menampilkan prediksi kelas motif beserta *confidence score*.
--   Menampilkan hingga lima rekomendasi motif berdasarkan kemiripan
-    visual.
--   Menggunakan *feature embedding* dari CNN dan perhitungan *Cosine
-    Similarity* untuk pencarian kemiripan.
--   Menyajikan informasi budaya terkait motif yang teridentifikasi.
+Indonesia's batik heritage represents a remarkable diversity of visual patterns, regional identities, and philosophical meanings. However, identifying individual motifs can be challenging, particularly when different patterns share similar ornamental structures.
 
-### 3. Katalog Motif (`/katalog`)
+**BatikMatch — Wastra AI Studio** is an AI-powered web application designed to make Indonesian batik recognition and cultural exploration more accessible.
 
--   Menjelajahi koleksi motif batik yang tersedia.
--   Mencari motif berdasarkan nama atau informasi yang ditampilkan.
--   Melihat gambar, daerah asal, kategori, dan ringkasan filosofi motif.
--   Menyimpan motif pilihan ke daftar favorit.
+The platform integrates **Convolutional Neural Networks (CNN)** and **Content-Based Image Retrieval (CBIR)** through a fine-tuned **EfficientNet-B0** architecture. By combining image classification, L2-normalized feature embeddings, and Cosine Similarity, BatikMatch enables users to identify batik motifs and discover visually related patterns.
 
-### 4. Komparasi Motif (`/bandingkan`)
+### What Makes BatikMatch Different?
 
--   Memilih dua motif untuk dibandingkan.
--   Melihat perbedaan karakteristik visual, kategori, daerah asal, dan
-    filosofi secara berdampingan.
+| Capability | Description |
+|:---|:---|
+| **AI-Powered Recognition** | Automatically classifies images into 15 Indonesian batik motif categories using EfficientNet-B0. |
+| **Visual Similarity Search** | Retrieves visually related motifs through L2-normalized feature embeddings and Cosine Similarity. |
+| **Confidence & OOD Guard** | Applies confidence thresholds and Out-of-Distribution safeguards to handle uncertain predictions. |
+| **Cultural Encyclopedia** | Presents motif origins, wastra classifications, pattern anatomy, and philosophical meanings. |
+| **User & Admin Experience** | Provides scan history, favorites, reporting, interface preferences, and administrative threshold calibration. |
 
-### 5. Riwayat dan Favorit (`/riwayat`, `/favorit`)
+---
 
--   Melihat kembali riwayat pemindaian.
--   Menyimpan dan mengelola motif favorit.
--   Mengakses kembali informasi motif yang pernah dipelajari.
+## Application Features
 
-### 6. Informasi Sistem dan Admin (`/tentang`, `/admin`)
+BatikMatch is organized into several interactive modules designed to connect AI-based image analysis with cultural learning.
 
--   Menampilkan informasi mengenai aplikasi dan alur kerja sistem.
--   Menyediakan informasi teknis terkait model dan dataset.
--   Menyediakan halaman pengelolaan data referensi bagi administrator
-    atau kurator.
+### 01 — Batik Scanning Studio
 
-------------------------------------------------------------------------
+**From image input to intelligent recognition.**
 
-## Arsitektur Sistem
+- Upload batik images through drag-and-drop or file selection.
+- Capture images directly using the device camera.
+- Crop images using an interactive 1:1 framing tool.
+- Focus the model on the main ornamental region before analysis.
 
-BatikLens menggunakan EfficientNet-B0 untuk melakukan klasifikasi citra
-sekaligus menghasilkan representasi fitur visual yang digunakan pada
-proses pencarian kemiripan.
+### 02 — AI Recognition & Visual Retrieval
 
-``` text
-                 [Gambar / Kamera]
-                         |
-                         v
-              [Preprocessing & Crop]
-                         |
-                         v
-                [EfficientNet-B0]
-                    /       \
-                   v         v
-          [Classification] [Feature Extraction]
-                   |         |
-                   v         v
-          [Prediksi Kelas] [Feature Embedding]
-                   |         |
-                   |         v
-                   |  [Cosine Similarity]
-                   |         |
-                   v         v
-              [Hasil Analisis dan Top-5 Motif]
-                         |
-                         v
-                [Informasi Budaya]
+**Go beyond classification. Discover visually related motifs.**
+
+- Predict the most likely batik motif category.
+- Display model confidence scores and similarity scores.
+- Retrieve Top-K visually similar motifs through CBIR.
+- Apply confidence thresholds and OOD safeguards.
+- Explore detailed cultural information through dedicated sections:
+  - Philosophy & Meaning
+  - History & Origin
+  - Pattern Anatomy & Isen
+  - Traditional Rules & Attire
+
+### 03 — Motif Encyclopedia & Comparison
+
+**Explore the diversity of Indonesian wastra.**
+
+- Browse the collection of 15 batik motif categories.
+- Explore motifs based on names, regional origins, and wastra classifications.
+- Compare two motifs side by side.
+- Examine their visual characteristics and cultural meanings.
+
+### 04 — Scan History & Favorites
+
+**Keep every discovery within reach.**
+
+- Automatically maintain scan history.
+- Save selected motifs to personal favorites.
+- Revisit previous analysis results.
+
+### 05 — Data Center, Reports & Settings
+
+**Additional tools for application insights and management.**
+
+| Module | Capabilities |
+|:---|:---|
+| **Data Center** | Displays motif-class distribution, geographical origins, and model architecture information. |
+| **Reports** | Provides scan statistics and report exports in CSV and JSON formats. |
+| **User Settings** | Supports Top-K configuration, crop-ratio preferences, and interface customization. |
+| **Admin Settings** | Provides confidence and similarity threshold configuration. |
+
+---
+
+## System Architecture
+
+BatikMatch combines two computer vision tasks within a unified image-processing pipeline: motif classification and visual similarity retrieval.
+
+### 1. Image Processing & Inference Pipeline
+
+```mermaid
+flowchart TD
+    A["Image Input<br/>Upload / Camera"] --> B["MIME Type & File Size Validation"]
+    B --> C["1:1 Cropping & Preprocessing"]
+    C --> D["EfficientNet-B0 Backbone"]
+
+    D --> E["Classification Head"]
+    D --> F["Feature Extractor"]
+
+    E --> G["Predicted Motif Class"]
+    G --> H["Confidence & OOD Threshold Guard"]
+
+    F --> I["L2-Normalized Embedding"]
+    I --> J["Cosine Similarity Search"]
+    J --> K["Top-K Similar Motifs"]
+
+    H --> L["Analysis Results"]
+    K --> L
+    L --> M["Cultural Information"]
 ```
 
-### Komponen Sistem
+### 2. Full-Stack Architecture
 
--   **Frontend --- React, Vite, dan Tailwind CSS**\
-    Menyediakan antarmuka aplikasi, interaksi pengguna, pengolahan
-    gambar di sisi klien, serta komunikasi dengan backend melalui REST
-    API.
+```mermaid
+flowchart TB
+    USER["User / Administrator"]
 
--   **Backend --- FastAPI dan Python**\
-    Menyediakan layanan API untuk menerima gambar, menjalankan proses
-    inferensi, dan mengirimkan hasil analisis kepada frontend.
+    subgraph FRONTEND["Frontend Layer"]
+        FE["React + Vite + Tailwind CSS"]
+        LS[("LocalStorage<br/>History, Favorites & Preferences")]
+        FE <--> LS
+    end
 
--   **Model Computer Vision --- EfficientNet-B0**\
-    Menggunakan pendekatan *transfer learning* untuk mempelajari
-    karakteristik visual motif batik dan melakukan klasifikasi ke dalam
-    kelas yang tersedia.
+    subgraph BACKEND["Backend Layer"]
+        API["FastAPI + Uvicorn<br/>REST API"]
+        STORE["Catalog, Calibration<br/>& Application Store"]
+    end
 
--   **Mesin Pencarian Kemiripan --- CBIR**\
-    Memanfaatkan *feature embedding* hasil ekstraksi CNN. Kemiripan
-    antara vektor fitur dihitung menggunakan *Cosine Similarity*,
-    kemudian digunakan untuk mengurutkan rekomendasi motif.
+    subgraph AI["AI & Retrieval Layer"]
+        MODEL["EfficientNet-B0<br/>PyTorch"]
+        RETRIEVAL["Feature Embedding<br/>Cosine Similarity"]
+    end
 
--   **Penyimpanan Data --- SQLite dan LocalStorage**\
-    SQLite digunakan untuk penyimpanan data pada sisi backend sesuai
-    implementasi aplikasi, sedangkan LocalStorage dapat digunakan untuk
-    menyimpan data riwayat dan favorit pada sisi browser.
+    USER --> FE
+    FE <-->|"JSON / Multipart"| API
+    API <--> STORE
+    API --> MODEL
+    MODEL --> RETRIEVAL
+    RETRIEVAL --> API
+    API --> FE
+```
 
-## Cakupan Kelas Motif
+### Core Technologies
 
-Dokumentasi awal proyek mencantumkan 15 kelas motif berikut. Nama dan
-jumlah kelas final perlu disesuaikan dengan label pada metadata model
-yang benar-benar digunakan saat inferensi.
+| Component | Technology | Responsibility |
+|:---|:---|:---|
+| Frontend | React, Vite | Interactive web application |
+| Styling | Tailwind CSS | Responsive user interface |
+| Backend | FastAPI, Uvicorn | REST API and application services |
+| Deep Learning | PyTorch | Model execution and inference |
+| CNN Backbone | EfficientNet-B0 | Motif classification and feature extraction |
+| Feature Processing | L2 Normalization | Feature-vector normalization |
+| Retrieval Algorithm | Cosine Similarity | Visual similarity measurement |
+| Persistence | LocalStorage | User history, favorites, and preferences |
 
-    No. Motif
-  ----- ---------------------
-      1 Parang
-      2 Kawung
-      3 Sidomukti
-      4 Sidoluhur
-      5 Truntum
-      6 Sekar Jagad
-      7 Tambal
-      8 Ceplok
-      9 Nitik
-     10 Sogan
-     11 Megamendung
-     12 Tujuh Rupa
-     13 Gentongan
-     14 Priyangan
-     15 Batik Bali / Simbut
+---
 
-> **Catatan:** Entri kelas ke-15 pada daftar di atas masih perlu
-> diverifikasi. Pastikan satu nama kelas yang digunakan sama persis
-> dengan label pada berkas metadata model dan dataset.
+## Indonesian Batik Collection
 
-## Struktur Direktori
+BatikMatch covers 15 motif categories representing different traditional patterns and regional characteristics across Indonesia.
 
-Struktur berikut merupakan gambaran direktori utama proyek. Sesuaikan
-nama atau lokasi berkas apabila implementasi aktual berbeda.
+| No. | Motif | Category / Wastra Tradition |
+|:---:|:---|:---|
+| 01 | Parang | Classical / Inland |
+| 02 | Kawung | Classical / Inland |
+| 03 | Sidomukti | Classical / Inland |
+| 04 | Sidoluhur | Classical / Inland |
+| 05 | Truntum | Classical / Inland |
+| 06 | Sekar Jagad | Classical / Inland |
+| 07 | Tambal | Classical / Inland |
+| 08 | Ceplok | Classical / Inland |
+| 09 | Nitik | Classical / Inland |
+| 10 | Sogan | Classical / Inland |
+| 11 | Megamendung | Coastal |
+| 12 | Tujuh Rupa | Coastal |
+| 13 | Gentongan | Coastal |
+| 14 | Priyangan | Regional |
+| 15 | Batik Bali / Simbut | Regional |
 
-``` text
+---
+
+## Technology Stack
+
+The application combines modern web development technologies with deep learning and computer vision components.
+
+| Layer | Technology |
+|:---|:---|
+| Programming Language | Python, JavaScript |
+| Frontend Framework | React |
+| Frontend Build Tool | Vite |
+| CSS Framework | Tailwind CSS |
+| Backend Framework | FastAPI |
+| API Server | Uvicorn |
+| Deep Learning Framework | PyTorch |
+| CNN Architecture | EfficientNet-B0 |
+| Image Processing | Pillow / OpenCV |
+| Feature Processing | NumPy |
+| Similarity Measurement | Cosine Similarity |
+| Client-Side Persistence | LocalStorage |
+| Version Control | Git & GitHub |
+
+---
+
+## Project Structure
+
+```text
 batiklens/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── routers/
-│   │   ├── schemas/
-│   │   └── services/
-│   ├── tests/
-│   └── tools/
+│   │   ├── main.py                  # FastAPI entry point & middleware
+│   │   ├── engine.py                # EfficientNet-B0 inference & CBIR
+│   │   ├── calibration.py           # Prediction threshold calibration
+│   │   ├── catalog.py               # 15-motif encyclopedia metadata
+│   │   ├── config.py                # Environment and path configuration
+│   │   ├── deps.py                  # Dependency injection
+│   │   ├── store.py                 # Application state and logging
+│   │   ├── models/                  # Pydantic schemas
+│   │   └── routes/                  # API endpoints
+│   │
+│   ├── tests/                       # API testing
+│   ├── tools/                       # Threshold calibration utilities
+│   ├── model_refinements.py         # Embedding and OOD refinements
+│   └── security_and_thresholds.py   # Upload validation and admin guards
+│
 ├── frontend/
 │   ├── public/
+│   │   └── motif/                   # Motif images and local assets
+│   │
 │   └── src/
-│       ├── assets/
-│       ├── components/
-│       ├── data/
-│       ├── pages/
-│       └── ...
-├── artifacts/
-│   ├── model/
-│   └── ...
-├── data/
-│   ├── raw/
-│   ├── train/
-│   ├── validation/
-│   └── test/
-├── .env.example
-├── requirements.txt
-├── requirements-dev.txt
-├── requirements-ml.txt
+│       └── modules/
+│           └── extras/              # Data Center, Reports & Settings
+│
+├── ml/                              # Training, embedding and evaluation
+│
+├── src/                             # Dataset EDA and preprocessing scripts
+│
 └── README.md
 ```
 
-Folder `artifacts/` digunakan untuk menyimpan berkas model, label kelas,
-atau indeks fitur apabila komponen tersebut digunakan oleh implementasi.
-Folder `data/` merupakan lokasi dataset apabila dataset disimpan secara
-lokal dan tidak dikelola di luar repositori.
+---
 
-## Tech Stack
+## Getting Started
 
-  Lapisan                  Teknologi
-  ------------------------ ---------------------------------------
-  Frontend                 React, Vite, Tailwind CSS, JavaScript
-  Backend API              Python, FastAPI, Uvicorn, Pydantic
-  Deep Learning            PyTorch, Torchvision
-  Arsitektur Model         EfficientNet-B0
-  Image Processing         Pillow dan/atau OpenCV
-  Numerical Computing      NumPy
-  Similarity Search        Feature Embedding, Cosine Similarity
-  Database                 SQLite
-  Penyimpanan sisi klien   LocalStorage
-  Version Control          Git dan GitHub
+Follow these steps to set up and run BatikMatch locally.
 
-------------------------------------------------------------------------
+### Prerequisites
 
-## Prasyarat
+Make sure the following tools are installed:
 
-Pastikan perangkat telah memiliki:
+| Requirement | Version |
+|:---|:---|
+| Python | 3.10+ |
+| Node.js | 18+ |
+| npm | Included with Node.js |
+| Git | Latest stable version |
 
--   **Python** versi 3.10 atau lebih baru.
--   **Node.js** versi 18 atau lebih baru beserta npm.
--   **Git** untuk mengkloning repositori.
--   Berkas model dan metadata yang dibutuhkan aplikasi, jika tidak
-    disertakan di repositori.
+### 01. Clone the Repository
 
-## Instalasi dan Menjalankan Aplikasi
-
-### 1. Kloning repositori
-
-Ganti `<URL-REPOSITORI>` dengan alamat repositori GitHub proyek.
-
-``` powershell
-git clone <URL-REPOSITORI>
-cd batiklens
+```bash
+git clone https://github.com/lindanggara/batikmatch.git
+cd batikmatch
 ```
 
-### 2. Konfigurasi environment
+### 02. Set Up the Backend
 
-Jika proyek menyediakan `.env.example`, salin berkas tersebut menjadi
-`.env`.
+Navigate to the backend directory:
 
-``` powershell
-Copy-Item .env.example .env
-```
+```powershell
+cd backend
 
-Sesuaikan konfigurasi di dalam `.env`, terutama alamat API, konfigurasi
-CORS, lokasi database, serta lokasi artefak model apabila variabel
-tersebut digunakan oleh aplikasi.
-
-### 3. Menyiapkan backend
-
-Dari direktori utama proyek, buat dan aktifkan virtual environment:
-
-``` powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
-```
 
-Instal dependensi:
-
-``` powershell
 pip install -r requirements.txt
 ```
 
-Jika proyek memisahkan dependensi machine learning atau pengembangan,
-instal berkas yang diperlukan:
+Start the FastAPI development server:
 
-``` powershell
-pip install -r requirements-ml.txt
-```
-
-Jalankan backend sesuai lokasi modul FastAPI pada proyek. Contoh berikut
-berlaku apabila objek aplikasi tersedia pada `backend/app/main.py`
-dengan nama `app`:
-
-``` powershell
-uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Apabila terminal dijalankan dari dalam direktori `backend/`, gunakan:
-
-``` powershell
+```powershell
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Dokumentasi API FastAPI umumnya tersedia melalui:
+The interactive API documentation is available at:
 
-``` text
-http://localhost:8000/docs
-```
+**Swagger UI:** http://localhost:8000/docs
 
-### 4. Menyiapkan frontend
+### 03. Set Up the Frontend
 
-Buka terminal baru, lalu jalankan:
+Open a separate terminal from the project root:
 
-``` powershell
+```powershell
 cd frontend
+
 npm install
+
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan oleh Vite di terminal. Secara
-default, alamatnya adalah:
+Access the application through:
 
-``` text
-http://localhost:5173
-```
+**Frontend:** http://localhost:5173
 
-------------------------------------------------------------------------
+### 04. Production Build
 
-## Pengujian dan Build Produksi
+To generate an optimized frontend build:
 
-### Pengujian backend
+```powershell
+cd frontend
 
-Jalankan pengujian dari direktori yang sesuai dengan konfigurasi proyek:
-
-``` powershell
-pytest
-```
-
-Jika dependensi pengujian dipisahkan, instal terlebih dahulu:
-
-``` powershell
-pip install -r requirements-dev.txt
-```
-
-### Build frontend
-
-Dari direktori `frontend/`, jalankan:
-
-``` powershell
 npm run build
 ```
 
-Hasil build produksi Vite secara default tersimpan di:
+The production-ready assets are generated in:
 
-``` text
+```text
 frontend/dist/
 ```
 
-Untuk menjalankan pratinjau hasil build secara lokal:
+---
 
-``` powershell
-npm run preview
+## Model Evaluation
+
+BatikMatch evaluates model performance through classification metrics, retrieval metrics, and inference performance.
+
+The evaluation workflow uses the project's evaluation scripts:
+
+```powershell
+cd D:\batiklens
+
+.\backend\.venv\Scripts\python.exe ml\evaluate.py
 ```
 
-------------------------------------------------------------------------
+### Evaluation Metrics
 
-## Evaluasi Model
+| Evaluation Component | Metric | Description |
+|:---|:---|:---|
+| Classification | Accuracy | Overall prediction accuracy across 15 classes. |
+| Classification | Macro Precision | Average precision across all motif classes. |
+| Classification | Macro Recall | Average recall across all motif classes. |
+| Classification | Macro F1-Score | Balance between macro precision and macro recall. |
+| Visual Retrieval | Precision@5 | Relevance of the five highest-ranked retrieval results. |
+| Visual Retrieval | mAP | Overall ranking quality of similarity retrieval. |
+| System Performance | Inference Latency | Average time required to process an image. |
 
-Evaluasi model klasifikasi dan pencarian kemiripan sebaiknya dilaporkan
-secara terpisah karena keduanya mengukur kemampuan sistem yang berbeda.
+### Experimental Results
 
-  -----------------------------------------------------------------------
-  Komponen                Metrik                  Keterangan
-  ----------------------- ----------------------- -----------------------
-  Klasifikasi             Accuracy                Proporsi prediksi kelas
-                                                  yang benar
+Record the actual measurements obtained from the evaluation process below.
 
-  Klasifikasi             Precision               Ketepatan prediksi pada
-                                                  setiap kelas
+| Metric | Evaluation Result |
+|:---|:---:|
+| Accuracy | Pending |
+| Macro Precision | Pending |
+| Macro Recall | Pending |
+| Macro F1-Score | Pending |
+| Precision@5 | Pending |
+| Mean Average Precision | Pending |
+| Average Inference Latency | Pending |
 
-  Klasifikasi             Recall                  Kemampuan model
-                                                  menemukan sampel dari
-                                                  setiap kelas
+> Evaluation values should be obtained from the actual test set. Do not substitute estimated values for experimental measurements.
 
-  Klasifikasi             F1-score                Rata-rata harmonis
-                                                  precision dan recall
+---
 
-  Pencarian kemiripan     Precision@5             Proporsi hasil relevan
-                                                  pada lima rekomendasi
-                                                  teratas
+## Development Team
 
-  Pencarian kemiripan     Mean Average Precision  Kualitas urutan hasil
-                          (mAP)                   pencarian berdasarkan
-                                                  relevansi
+BatikMatch is developed by students of **Applied Data Science — Electronic Engineering Polytechnic Institute of Surabaya (PENS)**.
 
-  Performa sistem         Latensi inferensi       Waktu yang dibutuhkan
-                                                  untuk menghasilkan
-                                                  prediksi
-  -----------------------------------------------------------------------
+| Team Member |
+|:---|
+| Linda Anggara Wati |
+| Yuhanidz Habibah |
+| Intan Azzuhra Permadani |
+| Siti Cholilah Mi'Rodtul Rohma |
 
-**Nilai evaluasi belum dicantumkan dalam dokumentasi ini.** Masukkan
-hasil pengujian aktual berdasarkan data validasi atau data uji. Hindari
-mencantumkan angka estimasi sebagai hasil eksperimen.
+**Project Repository:** [github.com/lindanggara/batikmatch](https://github.com/lindanggara/batikmatch)
 
-------------------------------------------------------------------------
+---
 
-## Lisensi
+<div align="center">
 
-Informasi lisensi perlu disesuaikan dengan lisensi yang benar-benar
-dipilih dan disertakan dalam repositori. Jika menggunakan MIT License,
-sertakan berkas `LICENSE` yang sesuai pada direktori utama proyek.
+## BATIKMATCH
+
+### Wastra AI Studio
+
+*Preserving Indonesian Heritage Through Artificial Intelligence.*
+
+**EXPLORE · RECOGNIZE · APPRECIATE**
+
+</div>

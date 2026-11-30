@@ -51,3 +51,34 @@ app.add_middleware(
 
 for r in (meta.router, search.router, motifs.router, admin.router, auth.router):
     app.include_router(r)
+
+
+# --- BATIKMATCH SECURITY & MODEL REFINEMENTS HOOK ---
+import sys as _sys
+from pathlib import Path as _Path
+_BACKEND_ROOT = str(_Path(__file__).resolve().parents[1])
+if _BACKEND_ROOT not in _sys.path:
+    _sys.path.insert(0, _BACKEND_ROOT)
+
+try:
+    from security_and_thresholds import (
+        ALLOWED_IMAGE_MIME,
+        MAX_UPLOAD_BYTES,
+        ensure_admin_role,
+        evaluate_with_thresholds,
+        read_validated_image,
+        require_admin,
+        wire_security_into_app,
+    )
+    from model_refinements import (
+        compute_classification_report,
+        l2_normalize,
+        predict_with_ood_guard,
+        rank_similar_embeddings,
+        tta_predict_probs,
+    )
+    if 'app' in globals():
+        wire_security_into_app(app)
+except Exception as _exc:
+    print(f'[BatikMatch] Peringatan hook modul tambahan: {_exc}')
+# --- END HOOK ---

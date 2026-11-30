@@ -23,12 +23,19 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border border-white/40 bg-[#432912]/92 px-4 py-3 text-xs font-bold text-white shadow-[0_14px_30px_rgba(43,23,10,0.28)] backdrop-blur-xl"
+            role="status"
+            className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[#85522F]/70 bg-[#2B170A] px-4 py-3 text-xs font-bold text-white shadow-[0_14px_30px_rgba(43,23,10,0.32)]"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#AD7559] text-[10px]">
-              {t.tipe === "error" ? "!" : "✦"}
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                t.tipe === "error"
+                  ? "bg-rose-600 text-white"
+                  : "bg-[#AD7559] text-[#2B170A]"
+              }`}
+            >
+              {t.tipe === "error" ? "!" : "✓"}
             </span>
-            <span>{t.pesan}</span>
+            <span className="text-white">{t.pesan}</span>
           </div>
         ))}
       </div>

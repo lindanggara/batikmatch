@@ -14,6 +14,9 @@ import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import DataCenterModule from "./modules/extras/DataCenterModule";
+import ReportModule from "./modules/extras/ReportModule";
+import SettingsModule from "./modules/extras/SettingsModule";
 
 export default function App() {
   return (
@@ -37,6 +40,9 @@ export default function App() {
                 <Route path="/riwayat" element={<HistoryPage />} />
                 <Route path="/favorit" element={<FavoritesPage />} />
                 <Route path="/tentang" element={<AboutPage />} />
+                <Route path="/data-center" element={<DataCenterModule />} />
+                <Route path="/laporan" element={<ReportModule />} />
+                <Route path="/pengaturan" element={<SettingsModule />} />
               </Route>
 
               <Route path="*" element={<NotFoundPage />} />

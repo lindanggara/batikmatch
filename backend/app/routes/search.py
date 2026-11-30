@@ -137,3 +137,59 @@ def feedback(
         user_nama=user_nama,
     )
     return OkResponse()
+
+
+# --- BATIKMATCH ROUTE SECURITY & MODEL HOOK ---
+import sys as _sys
+from pathlib import Path as _Path
+_BACKEND_ROOT = str(_Path(__file__).resolve().parents[2])
+if _BACKEND_ROOT not in _sys.path:
+    _sys.path.insert(0, _BACKEND_ROOT)
+
+try:
+    from security_and_thresholds import (
+        ALLOWED_IMAGE_MIME,
+        MAX_UPLOAD_BYTES,
+        ensure_admin_role,
+        evaluate_with_thresholds,
+        read_validated_image,
+        require_admin,
+    )
+    from model_refinements import (
+        compute_classification_report,
+        l2_normalize,
+        predict_with_ood_guard,
+        rank_similar_embeddings,
+        tta_predict_probs,
+    )
+except Exception as _route_exc:
+    print(f'[BatikMatch] Peringatan hook route: {_route_exc}')
+# --- END ROUTE HOOK ---
+
+# --- BATIKMATCH SEARCH POLICY HELPER ---
+from fastapi import UploadFile
+from app.engine import refine_scan_output as _bm_refine_scan_output
+from security_and_thresholds import read_validated_image as _bm_read_validated_image
+
+async def prepare_validated_scan_input(
+    file: UploadFile,
+    confidence_threshold: float = 0.65,
+    similarity_min_score: float = 0.45,
+    top_k: int = 5,
+):
+    image = await _bm_read_validated_image(file)
+    params = {
+        'confidence_threshold': float(confidence_threshold),
+        'similarity_min_score': float(similarity_min_score),
+        'top_k': int(max(1, int(top_k))),
+    }
+    return image, params
+
+def finalize_search_payload(payload: dict, params: dict) -> dict:
+    return _bm_refine_scan_output(
+        raw_result=payload,
+        confidence_threshold=params.get('confidence_threshold', 0.65),
+        similarity_min_score=params.get('similarity_min_score', 0.45),
+        top_k=params.get('top_k', 5),
+    )
+# --- END SEARCH POLICY HELPER ---

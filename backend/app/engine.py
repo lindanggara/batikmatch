@@ -286,3 +286,46 @@ class SearchEngine:
             if files:
                 return files[i] if 0 <= i < len(files) else None
         return None
+
+
+# --- BATIKMATCH ENGINE REFINEMENT INTEGRATION ---
+import sys as _bm_sys
+from pathlib import Path as _bm_Path
+_BM_BACKEND_DIR = str(_bm_Path(__file__).resolve().parents[1])
+if _BM_BACKEND_DIR not in _bm_sys.path:
+    _bm_sys.path.insert(0, _BM_BACKEND_DIR)
+
+from model_refinements import (
+    l2_normalize as _bm_l2_normalize,
+    predict_with_ood_guard as _bm_predict_with_ood_guard,
+    rank_similar_embeddings as _bm_rank_similar_embeddings,
+    tta_predict_probs as _bm_tta_predict_probs,
+)
+from security_and_thresholds import evaluate_with_thresholds as _bm_evaluate_with_thresholds
+
+def refine_scan_output(
+    raw_result: dict,
+    confidence_threshold: float = 0.65,
+    similarity_min_score: float = 0.45,
+    top_k: int = 5,
+) -> dict:
+    label = str(raw_result.get('predicted_label') or raw_result.get('label') or raw_result.get('motif') or 'Tidak Dikenali')
+    conf = float(raw_result.get('confidence', raw_result.get('score', 0.0)) or 0.0)
+    similar = list(raw_result.get('similar_motifs') or raw_result.get('similar') or [])
+    evaluated = _bm_evaluate_with_thresholds(
+        label=label,
+        confidence=conf,
+        similar=similar,
+        conf_min=float(confidence_threshold),
+        sim_min=float(similarity_min_score),
+    )
+    evaluated['similar_motifs'] = evaluated['similar_motifs'][: max(1, int(top_k))]
+    out = dict(raw_result)
+    out.update(evaluated)
+    out['applied_params'] = {
+        'confidence_threshold': float(confidence_threshold),
+        'similarity_min_score': float(similarity_min_score),
+        'top_k': int(max(1, int(top_k))),
+    }
+    return out
+# --- END ENGINE INTEGRATION ---

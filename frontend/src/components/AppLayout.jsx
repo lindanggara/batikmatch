@@ -28,6 +28,17 @@ const MENU = [
   { to: "/tentang", label: "Tentang Sistem", d: IKON.info, publik: false },
 ];
 
+const MENU_USER_EXTRA = [
+  { to: "/data-center", label: "Data Center", d: IKON.grid },
+  { to: "/laporan", label: "Laporan", d: IKON.history },
+  { to: "/pengaturan", label: "Pengaturan", d: IKON.heart },
+];
+
+const MENU_ADMIN_EXTRA = [
+  { to: "/data-center", label: "Data Center Admin", d: IKON.grid },
+  { to: "/laporan", label: "Laporan Sistem", d: IKON.history },
+  { to: "/pengaturan", label: "Pengaturan Model", d: IKON.heart },
+];
 const JUDUL_RUTE = {
   "/": "Beranda Utama",
   "/studio": "Studio Pemindaian AI",
@@ -35,6 +46,9 @@ const JUDUL_RUTE = {
   "/bandingkan": "Bandingkan Motif",
   "/riwayat": "Riwayat Pemindaian",
   "/favorit": "Koleksi Favorit",
+  "/data-center": "Data Center",
+  "/laporan": "Laporan",
+  "/pengaturan": "Pengaturan",
   "/tentang": "Tentang Sistem & Dataset",
   "/hasil": "Hasil Identifikasi Motif",
 };
@@ -105,7 +119,7 @@ export default function AppLayout({ children }) {
   return (
     <div className="flex min-h-screen text-[#432912] selection:bg-[#AD7559]/30">
       <aside
-        className={`border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r border-white/60 transition-all duration-300 ease-out lg:flex ${
+        className={`border border-[#D8B898] bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F5] to-[#F5F0EA] text-[#2B170A] sticky top-0 z-30 hidden h-screen overflow-y-auto shrink-0 flex-col justify-between border-r border-white/60 transition-all duration-300 ease-out lg:flex ${
           sidebarTutup ? "w-[84px] px-3 py-5" : "w-64 p-5"
         }`}
       >
@@ -126,7 +140,7 @@ export default function AppLayout({ children }) {
             </button>
           </div>
 
-          <nav aria-label="Menu dashboard" className="mt-6 space-y-1">
+          <nav aria-label="Menu dashboard" className="mt-6 mb-8 space-y-1">
             {!sidebarTutup && (
               <p className="px-3 pb-1.5 text-[10px] font-bold tracking-widest text-[#432912]/40 uppercase">
                 Navigasi
@@ -172,6 +186,33 @@ export default function AppLayout({ children }) {
                 </NavLink>
               );
             })}
+          
+            {user && (
+              <div className="mt-6 border-t border-[#E8DFD5] pt-4">
+                {!sidebarTutup && (
+                  <p className="px-3 pb-1.5 text-[10px] font-bold tracking-widest text-[#432912]/45 uppercase whitespace-nowrap">
+                    {isAdmin ? "Modul Admin" : "Modul Tambahan"}
+                  </p>
+                )}
+                <div className="space-y-1">
+                  {(isAdmin ? MENU_ADMIN_EXTRA : MENU_USER_EXTRA).map((m) => {
+                    const aktif = pathname === m.to;
+                    const cls =
+                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold whitespace-nowrap transition " +
+                      (aktif ? "bg-[#85522F] text-white shadow-2xs " : "text-[#432912]/75 hover:bg-[#FAF8F5] hover:text-[#2B170A] ") +
+                      (sidebarTutup ? "justify-center px-0" : "");
+                    return (
+                      <Link key={m.label} to={m.to} title={sidebarTutup ? m.label : undefined} className={cls}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
+                          <path d={m.d} strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {!sidebarTutup && <span>{m.label}</span>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </nav>
         </div>
 

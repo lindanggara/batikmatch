@@ -140,3 +140,40 @@ def list_users(store: Store = Depends(get_store)):
             summary="Log aktivitas pendaftaran, login, pindai, dan feedback (terbaru dulu)")
 def list_activity(limit: int = Query(100, ge=1, le=500), store: Store = Depends(get_store)):
     return store.list_activity(limit)
+
+
+# --- BATIKMATCH ROUTE SECURITY & MODEL HOOK ---
+import sys as _sys
+from pathlib import Path as _Path
+_BACKEND_ROOT = str(_Path(__file__).resolve().parents[2])
+if _BACKEND_ROOT not in _sys.path:
+    _sys.path.insert(0, _BACKEND_ROOT)
+
+try:
+    from security_and_thresholds import (
+        ALLOWED_IMAGE_MIME,
+        MAX_UPLOAD_BYTES,
+        ensure_admin_role,
+        evaluate_with_thresholds,
+        read_validated_image,
+        require_admin,
+    )
+    from model_refinements import (
+        compute_classification_report,
+        l2_normalize,
+        predict_with_ood_guard,
+        rank_similar_embeddings,
+        tta_predict_probs,
+    )
+except Exception as _route_exc:
+    print(f'[BatikMatch] Peringatan hook route: {_route_exc}')
+# --- END ROUTE HOOK ---
+
+# --- BATIKMATCH ADMIN GUARD HELPER ---
+from typing import Any
+from security_and_thresholds import ensure_admin_role as _bm_ensure_admin_role
+
+def guard_admin_operation(user: Any) -> Any:
+    _bm_ensure_admin_role(user)
+    return user
+# --- END ADMIN GUARD HELPER ---
